@@ -287,8 +287,8 @@ tbody tr:hover td{background-color:#1B2635}
 <!-- SWAPS & BASIS -->
 <section class="tab" id="t-swaps">
   <div class="grid g2">
-    <div class="card"><h3>Swap spreads</h3><span class="sub2">Bond yield minus swap at the same maturity, in bp.</span><div class="cv"><canvas id="cASW"></canvas></div></div>
-    <div class="card"><h3>JIBAR against ZARONIA basis</h3><span class="sub2">Par JIBAR minus par OIS, both in NACQ, in bp.</span><div class="cv"><canvas id="cBasis"></canvas></div></div>
+    <div class="card"><h3>Swap spreads</h3><span class="sub2">Bond yield minus par swap at matched maturity, in bp. Solid = selected close; dashed = comparison close.</span><div class="cv tall"><canvas id="cASW"></canvas></div><div class="note" id="aswStatus">Building matched-maturity spreads…</div></div>
+    <div class="card"><h3>JIBAR against ZARONIA basis</h3><span class="sub2">Par JIBAR minus par OIS, both converted to NACQ, in bp. Solid = selected close; dashed = comparison close.</span><div class="cv tall"><canvas id="cBasis"></canvas></div><div class="note" id="basisStatus">Building matched-tenor basis…</div></div>
     <div class="card"><h3>Swap curve grid</h3><span class="sub2">Input par rates, OIS, basis and forwards by tenor.</span><div class="tw" id="tbSwaps"></div></div>
     <div class="card"><h3>Swap slopes and flies</h3><span class="sub2">In basis points.</span><div class="tw" id="tbSwapSlopes"></div>
       <div class="note">Fly = 2×belly − wings (positive = belly cheap). Slopes on par rates as quoted.</div></div>
@@ -297,10 +297,11 @@ tbody tr:hover td{background-color:#1B2635}
 
 <!-- INFLATION -->
 <section class="tab" id="t-infl">
+  <div class="kpis" id="inflKpis"></div>
   <div class="grid g2">
-    <div class="card"><h3>Real yields and breakevens</h3><span class="sub2">Real yields and Fisher breakevens against the 3% target.</span><div class="cv"><canvas id="cBEI"></canvas></div></div>
-    <div class="card"><h3>Inflation-linked bonds</h3><span class="sub2">CPI-linked government bonds.</span><div class="tw" id="tbILB"></div>
-      <div class="note"><b>BEI</b> = Fisher breakeven, NACS: 2·[(1+n/2)/(1+r/2) − 1]. The nominal leg is the fitted nominal curve at the ILB's maturity, so bond-specific noise on either side does not leak in. Compare with the SARB 3% target; the gap is inflation risk premium plus liquidity.</div></div>
+    <div class="card"><h3>Real yields and Fisher breakevens</h3><span class="sub2">JSE MTM ILB real yields and fitted-nominal Fisher breakevens by exact remaining maturity. Solid markers = selected close; hollow markers = comparison close. Dashed line = 3.00% inflation target.</span><div class="cv tall"><canvas id="cBEI"></canvas></div><div class="note" id="inflStatus" aria-live="polite">Loading inflation-linked observations…</div></div>
+    <div class="card"><h3>Inflation-linked bonds</h3><span class="sub2">Security-level observations and derived breakevens. Positive BEI gap means the market-implied breakeven is above the 3% target.</span><div class="tw" id="tbILB"></div>
+      <div class="note"><b>Method:</b> Fisher breakeven is calculated as 2 × [(1 + nominal-fit/2) / (1 + real-yield/2) − 1], with both legs treated as NACS. The nominal leg is the Svensson-fitted nominal government curve at the ILB's exact remaining maturity. This avoids pairing an ILB with a mismatched nominal bond. <b>Interpretation:</b> breakevens are not pure expected inflation; they also embed inflation risk premia, relative liquidity, indexation and technical effects. The 3% line is the SARB target, not a forecast.</div></div>
   </div>
 </section>
 
@@ -864,12 +865,35 @@ R.bonds=()=>{
 
 /* ---- swaps ---- */
 R.swaps=()=>{
-  const bs=M.bonds.filter(x=>capT(x.T)&&x.T>=0.5);
-  chart('cASW',[dots('Bond over JIBAR swap',bs.map(x=>({x:x.T,y:x.asw,lbl:x.code})),C.jib),dots('Bond over OIS',bs.map(x=>({x:x.T,y:x.aso,lbl:x.code})),C.ois),
-    dots(`Bond over JIBAR, ${P.label}`,bs.filter(x=>P.bondBy[x.code]).map(x=>({x:x.T,y:P.bondBy[x.code].asw,lbl:x.code})),C.grey,{pointRadius:2})],{yt:'bp'});
-  const sw=M.swaps.filter(s=>capT(s.T));
-  chart('cBasis',[{label:'Basis',data:sw.map(s=>s.basis),backgroundColor:C.jib},{label:P.label,data:sw.map(s=>P.sw(s.T).basis),backgroundColor:C.grey}],
-    {type:'bar',labels:sw.map(s=>s.T+'y'),yt:'bp',tip:c=>`${c.dataset.label}: ${f(c.raw,2)} bp`});
+  // Matched-maturity government bond spreads. Keep every valid observed bond point;
+  // the comparison series uses the same bond and maturity at the comparison close.
+  const bs=M.bonds.filter(x=>capT(x.T)&&x.T>=0.5&&Number.isFinite(x.asw)&&Number.isFinite(x.aso)).sort((a,b)=>a.T-b.T);
+  const aswNow=bs.map(x=>({x:x.T,y:x.asw,lbl:x.code}));
+  const oisNow=bs.map(x=>({x:x.T,y:x.aso,lbl:x.code}));
+  const aswPrev=bs.filter(x=>P.bondBy[x.code]&&Number.isFinite(P.bondBy[x.code].asw)).map(x=>({x:x.T,y:P.bondBy[x.code].asw,lbl:x.code}));
+  const oisPrev=bs.filter(x=>P.bondBy[x.code]&&Number.isFinite(P.bondBy[x.code].aso)).map(x=>({x:x.T,y:P.bondBy[x.code].aso,lbl:x.code}));
+  chart('cASW',[
+    line('Bond − JIBAR par swap',aswNow,C.jib,{pointRadius:3,pointHoverRadius:7,borderWidth:2.5}),
+    line('Bond − ZARONIA OIS',oisNow,C.ois,{pointRadius:3,pointHoverRadius:7,borderWidth:2.5}),
+    line(`JIBAR spread · ${P.label}`,aswPrev,C.jib,{pointRadius:0,borderDash:[6,5],borderWidth:1.5}),
+    line(`OIS spread · ${P.label}`,oisPrev,C.ois,{pointRadius:0,borderDash:[6,5],borderWidth:1.5})
+  ],{yt:'bp',xt:'Bond maturity (years)',ty:'bp',xmin:0,xmax:XMAX});
+  const aswEl=$('aswStatus');
+  if(aswEl){const latest=bs.at(-1);aswEl.textContent=bs.length?`${bs.length} matched bond observations · latest ${latest.code}: JIBAR ${fb(latest.asw,1)} bp; OIS ${fb(latest.aso,1)} bp. Comparison: ${aswPrev.length} JIBAR and ${oisPrev.length} OIS observations.`:'No matched bond-yield / swap observations are available for this close.'}
+
+  // Full par-curve basis by tenor. Use an XY line chart rather than category bars so
+  // maturity spacing is proportional and the entire curve is visible.
+  const sw=M.swaps.filter(x=>capT(x.T)&&Number.isFinite(x.basis)).sort((a,b)=>a.T-b.T);
+  const basisNow=sw.map(x=>({x:x.T,y:x.basis,lbl:`${x.T}Y`}));
+  const basisPrev=sw.map(x=>({x:x.T,y:P.sw(x.T)?.basis,lbl:`${x.T}Y`})).filter(x=>Number.isFinite(x.y));
+  const basisDelta=sw.map(x=>({x:x.T,y:x.basis-(P.sw(x.T)?.basis??x.basis),lbl:`${x.T}Y`}));
+  chart('cBasis',[
+    line('JIBAR − OIS basis',basisNow,C.nom,{pointRadius:3,pointHoverRadius:7,borderWidth:2.8}),
+    line(`Comparison · ${P.label}`,basisPrev,C.grey,{pointRadius:0,borderDash:[6,5],borderWidth:1.6})
+  ],{yt:'bp',xt:'Swap maturity (years)',ty:'bp',xmin:0,xmax:XMAX});
+  const basisEl=$('basisStatus');
+  if(basisEl){const b10=sw.find(x=>x.T===10),p10=P.sw(10);basisEl.textContent=sw.length?`${sw.length} matched tenors · 10Y basis ${b10?fb(b10.basis,1)+' bp':'—'} (${b10&&p10?fb(b10.basis-p10.basis,1)+' bp change':'no comparison'}); 2Y ${sw.find(x=>x.T===2)?fb(sw.find(x=>x.T===2).basis,1)+' bp':'—'}; 30Y ${sw.find(x=>x.T===30)?fb(sw.find(x=>x.T===30).basis,1)+' bp':'—'}. Change is selected close less comparison close.`:'No matched JIBAR/OIS par swap tenors are available.'}
+
   table($('tbSwaps'),[{k:'T',h:'Tenor',f:r=>r.T+'y'},{k:'jib',h:'JIBAR par %',f:r=>f(r.jib,3)},{k:'dj',h:'Δ bp',v:r=>(r.jib-P.sw(r.T).jib)*BP,f:r=>dspan((r.jib-P.sw(r.T).jib)*BP)},
     {k:'ois',h:'OIS par %',f:r=>f(r.ois,3)},{k:'do',h:'Δ bp',v:r=>(r.ois-P.sw(r.T).ois)*BP,f:r=>dspan((r.ois-P.sw(r.T).ois)*BP)},
     {k:'basis',h:'Basis bp',f:r=>f(r.basis,1)},{k:'zj',h:'JIBAR zero NACQ',f:r=>f(r.zj,3)},{k:'f3',h:'3M fwd %',f:r=>f(r.f3,3)},{k:'f1o',h:'OIS 1y fwd %',f:r=>f(r.f1o,3)},
@@ -884,18 +908,51 @@ R.swaps=()=>{
 
 /* ---- inflation ---- */
 R.infl=()=>{
-  const il=M.ilb.filter(x=>capT(x.T)),G=grid(0.5,XMAX);
-  chart('cBEI',[dots('Real yield',il.map(x=>({x:x.T,y:x.r,lbl:x.code})),C.real),dots('Breakeven (Fisher)',il.map(x=>({x:x.T,y:x.bei,lbl:x.code})),C.nom),
-    line('SARB 3% target',[{x:0,y:3},{x:XMAX,y:3}],C.ref,{borderDash:[6,4],borderWidth:1}),
-    
-    dots(`BEI ${P.label}`,il.filter(x=>P.ilbBy[x.code]).map(x=>({x:x.T,y:P.ilbBy[x.code].bei,lbl:x.code})),C.grey,{pointRadius:2})],{yt:'%'});
-  const p=c=>P.ilbBy[c];
-  table($('tbILB'),[{k:'code',h:'ILB'},{k:'mat',h:'Maturity'},{k:'T',h:'Yrs',f:r=>f(r.T,2)},{k:'r',h:'Real %',f:r=>f(r.r,3)},{k:'dr',h:'Δ bp',v:r=>(r.r-p(r.code).r)*BP,f:r=>dspan((r.r-p(r.code).r)*BP)},
-    {k:'n',h:'Nominal fit %',f:r=>f(r.n,3)+(r.ext?' <span class="pill warn" title="beyond longest nominal; fit held flat">ext</span>':'')},{k:'bei',h:'BEI %',f:r=>f(r.bei,3)},{k:'db',h:'Δ BEI bp',v:r=>(r.bei-p(r.code).bei)*BP,f:r=>dspan((r.bei-p(r.code).bei)*BP)},
+  // Keep the full observed ILB maturity range. The global nominal-curve chart cap
+  // is 20Y, but the ILB archive extends beyond 30Y; applying capT() hid the long end.
+  const il=M.ilb.filter(x=>Number.isFinite(x.T)&&Number.isFinite(x.r)&&Number.isFinite(x.bei)&&x.T>0).sort((a,b)=>a.T-b.T);
+  const prev=il.map(x=>P.ilbBy?.[x.code]).filter(x=>x&&Number.isFinite(x.r)&&Number.isFinite(x.bei));
+  const xmax=Math.max(32,Math.ceil(Math.max(0,...il.map(x=>x.T))/5)*5);
+  const nearest=arr=>arr.reduce((a,x)=>Math.abs(x.T-10)<Math.abs(a.T-10)?x:a,arr[0]);
+  if(il.length){
+    const ten=nearest(il),p10=P.ilbBy?.[ten.code];
+    const avg=il.reduce((a,x)=>a+x.bei,0)/il.length;
+    const above=il.filter(x=>x.bei>3).length;
+    const realMove=p10?(ten.r-p10.r)*BP:null,beiMove=p10?(ten.bei-p10.bei)*BP:null;
+    const k=[
+      ['10Y-area ILB',ten.code,`${f(ten.T,1)}y maturity`],
+      ['Real yield',`${f(ten.r,3)}%`,realMove==null?'No paired comparison':`${fb(realMove,1)} bp vs ${P.label}`],
+      ['Fisher breakeven',`${f(ten.bei,3)}%`,beiMove==null?'No paired comparison':`${fb(beiMove,1)} bp vs ${P.label}`],
+      ['BEI vs 3% target',`${fb((ten.bei-3)*BP,0)} bp`,ten.bei>=3?'Above target':'Below target'],
+      ['ILBs above target',`${above} / ${il.length}`,`Mean BEI ${f(avg,3)}%`]
+    ];
+    $('inflKpis').innerHTML=k.map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+    $('inflStatus').textContent=`${il.length} current ILB observations · ${prev.length} paired comparison observations · maturity range ${f(il[0].T,1)}–${f(il.at(-1).T,1)} years · selected close ${M.date} · comparison ${P.label}. No observations are interpolated between securities.`;
+  }else{
+    $('inflKpis').innerHTML='';$('inflStatus').textContent='No valid ILB real-yield observations were found in the selected close. Check the Data & Methodology tab and source archive.';
+  }
+  const currentReal=il.map(x=>({x:x.T,y:x.r,lbl:x.code}));
+  const currentBei=il.map(x=>({x:x.T,y:x.bei,lbl:x.code}));
+  const priorReal=il.filter(x=>P.ilbBy?.[x.code]).map(x=>({x:x.T,y:P.ilbBy[x.code].r,lbl:x.code}));
+  const priorBei=il.filter(x=>P.ilbBy?.[x.code]).map(x=>({x:x.T,y:P.ilbBy[x.code].bei,lbl:x.code}));
+  chart('cBEI',[
+    dots('Real yield · selected close',currentReal,C.real,{pointRadius:4.5,pointHoverRadius:8}),
+    dots('Fisher BEI · selected close',currentBei,C.nom,{pointRadius:4.5,pointHoverRadius:8}),
+    dots(`Real yield · ${P.label}`,priorReal,'#AAB4C2',{pointRadius:2.8,pointStyle:'triangle',pointHoverRadius:6}),
+    dots(`Fisher BEI · ${P.label}`,priorBei,'#8D99A8',{pointRadius:2.8,pointStyle:'rectRot',pointHoverRadius:6}),
+    line('SARB 3.00% target',[{x:0,y:3},{x:xmax,y:3}],C.ref,{borderDash:[7,5],borderWidth:1.8,pointRadius:0})
+  ],{yt:'Yield / breakeven (%)',xt:'Remaining maturity (years)',xmin:0,xmax,y:{beginAtZero:false}});
+  const p=c=>P.ilbBy?.[c];
+  const cols=[{k:'code',h:'ILB'},{k:'mat',h:'Maturity'},{k:'T',h:'Yrs',f:r=>f(r.T,2)},{k:'r',h:'Real %',f:r=>f(r.r,3)},
+    {k:'dr',h:'Δ real bp',v:r=>p(r.code)?(r.r-p(r.code).r)*BP:null,f:r=>p(r.code)?dspan((r.r-p(r.code).r)*BP):'—'},
+    {k:'n',h:'Nominal fit %',f:r=>f(r.n,3)+(r.ext?' <span class="pill warn" title="Beyond longest nominal bond; nominal fit held flat">ext</span>':'')},
+    {k:'bei',h:'Fisher BEI %',f:r=>f(r.bei,3)},
+    {k:'db',h:'Δ BEI bp',v:r=>p(r.code)?(r.bei-p(r.code).bei)*BP:null,f:r=>p(r.code)?dspan((r.bei-p(r.code).bei)*BP):'—'},
     {k:'gap',h:'BEI − 3% bp',v:r=>(r.bei-3)*BP,f:r=>fb((r.bei-3)*BP,0)},
     {k:'cleanPrice',h:'BESA clean',f:r=>r.besa?f(r.cleanPrice,5):'—'},{k:'accrued',h:'Accrued',f:r=>r.besa?f(r.accrued,5):'—'},
     {k:'allin',h:'BESA all-in',f:r=>r.besa?f(r.allin,5):'—'},{k:'D',h:'Mod dur',f:r=>r.besa?f(r.D,3):'<span class="mut">pending</span>'},
-    {k:'dv01',h:'DV01/R1m',f:r=>r.besa?'R'+f(r.dv01,0):'—'},{k:'besa',h:'Pricing',f:r=>r.besa?'<span class="pill ok">BESA</span>':'<span class="pill warn">Pending</span>'}],M.ilb,{sort:'T'});
+    {k:'dv01',h:'DV01/R1m',f:r=>r.besa?'R'+f(r.dv01,0):'—'},{k:'besa',h:'Pricing',f:r=>r.besa?'<span class="pill ok">BESA</span>':'<span class="pill warn">Pending</span>'}];
+  table($('tbILB'),cols,il,{sort:'T'});
 };
 
 /* ---- policy ---- */
