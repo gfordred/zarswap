@@ -206,6 +206,9 @@ td{color:#E8E3D8;border-bottom-color:#263243}
 tbody tr:hover td{background-color:#1B2635}
 ::selection{background:rgba(227,176,98,.3);color:#F5F0E7}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0F1620}::-webkit-scrollbar-thumb{background:#33415A;border-radius:8px}
+
+.curve-playback{padding:10px 0 14px;border-bottom:1px solid var(--rule);margin-bottom:14px}.curve-playback-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.curve-playback-top>b{font-size:15px;color:var(--paper);min-width:180px}.curve-playback-top label{margin-left:auto}.curve-playback input[type=range]{width:100%;accent-color:var(--ochre);padding:0;cursor:pointer}.curve-playback-foot{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:3px}
+
 </style>
 </head>
 <body>
@@ -265,7 +268,8 @@ tbody tr:hover td{background-color:#1B2635}
     <div class="card"><h3>Bootstrapped JIBAR curve</h3><span class="sub2">Deposits, then FRAs, then quarterly swaps, on flat forwards.</span><div class="tw" id="tbJib"></div></div>
     <div class="card"><h3>Bootstrapped OIS curve</h3><span class="sub2">Overnight, single-period OIS to one year, then annual OIS. Embedded JSE MTM month-end OIS quotes; rbond/theYield feeds do not provide a full daily OIS term structure.</span><div class="tw" id="tbOis"></div></div>
   </div>
-  <div class="card curve-lab" style="margin-top:14px"><div class="section-head"><div><div class="eyebrow">CURVE INTELLIGENCE</div><h2>Shape, slope & curvature</h2><p>Read the curve as a tradeable structure: steepness, belly richness and long-end direction. Playback morphs the archived month-end government curve.</p></div><div class="row"><select id="curvePlayDate" aria-label="Curve archive date"></select><button class="btn" id="curvePlayBtn">▶ Play curve history</button></div></div>
+  <div class="card curve-lab" style="margin-top:14px"><div class="section-head"><div><div class="eyebrow">DAILY CURVE INTELLIGENCE</div><h2>Curve shape, slope & curvature</h2><p>Replay the observed daily R-bond curve from rbond.co.za. Scrub through trading days, watch the curve reprice and track the key slopes and butterfly. Only dates with observed bond marks are included.</p></div><div class="row" style="align-items:center;gap:8px"><span class="pill" id="curveHistoryStatus">Loading daily history…</span><button class="btn" id="curvePlayBtn" type="button">▶ Play</button></div></div>
+    <div class="curve-playback"><div class="curve-playback-top"><b id="curvePlayDateLabel">Waiting for daily history</b><span id="curvePlayCounter" class="mut">—</span><label class="mut" for="curvePlaySpeed">Speed</label><select id="curvePlaySpeed" aria-label="Playback speed"><option value="1400">1×</option><option value="700">2×</option><option value="350">4×</option></select></div><input id="curvePlayIndex" type="range" min="0" max="0" value="0" step="1" aria-label="Scrub daily curve history"><div class="curve-playback-foot"><span>Oldest available close</span><span>Latest available close</span></div></div>
     <div class="kpis" id="curveShapeKpis"></div><div class="cv tall"><canvas id="cCurveShape"></canvas></div><div class="curve-insight" id="curveShapeText" aria-live="polite"></div>
   </div>
 </section>
@@ -452,7 +456,8 @@ tbody tr:hover td{background-color:#1B2635}
   <div class="kpis" id="historyKpis"></div>
   <div class="grid g2">
     <div class="card"><h3>Daily yield history</h3><span class="sub2">One-year daily observations for selected R-bonds from rbond.co.za. This is the high-frequency history layer.</span><div class="cv tall"><canvas id="cHistoryDaily"></canvas></div><div class="note" id="historyDailyStatus">Loading daily history…</div></div>
-    <div class="card"><h3>Nominal curve evolution</h3><span class="sub2">Selected benchmark bonds across the available embedded month-end closes.</span><div class="cv tall"><canvas id="cHistory"></canvas></div></div>
+    <div class="card"><h3>Daily curve evolution · playback</h3><span class="sub2">Replay the full observed nominal curve across daily closes. The maturity axis uses each bond's remaining term on that observation date; no synthetic curve nodes are added.</span><div class="curve-playback"><div class="curve-playback-top"><b id="historyCurveDate">Waiting for daily history</b><span id="historyCurveCount" class="mut">—</span><label class="mut" for="historyCurveSpeed">Speed</label><select id="historyCurveSpeed" aria-label="Daily curve playback speed"><option value="1400">1×</option><option value="700">2×</option><option value="350">4×</option></select><button class="btn" id="historyCurvePlay" type="button">▶ Play</button></div><input id="historyCurveIndex" type="range" min="0" max="0" value="0" step="1" aria-label="Scrub daily curve history"><div class="curve-playback-foot"><span>Oldest</span><span>Latest</span></div></div><div class="cv tall"><canvas id="cHistoryCurvePlay"></canvas></div><div class="note" id="historyCurveStatus">Loading daily curve observations from rbond.co.za…</div></div>
+    <div class="card"><h3>Month-end nominal yield evolution</h3><span class="sub2">Selected benchmark bond yields across the embedded month-end close archive.</span><div class="cv tall"><canvas id="cHistory"></canvas></div></div>
     <div class="card"><h3>Curve slope evolution</h3><span class="sub2">R2030–R2040 and R2035–R2053 yield spreads, where observations exist.</span><div class="cv tall"><canvas id="cHistorySlope"></canvas></div></div>
     <div class="card"><h3>Latest cross-sectional rich / cheap screen</h3><span class="sub2">Residual to the Svensson fitted nominal curve; BESA security risk is shown separately in Bond Value.</span><div class="cv"><canvas id="cHistoryRV"></canvas></div></div>
     <div class="card"><h3>Monthly rates review</h3><span class="sub2">Automated descriptive commentary from the loaded month-end observations.</span><div id="monthlyReview"></div></div>
@@ -587,7 +592,7 @@ const dates=Object.keys(CLOSES).sort();
 const S={close:dates[dates.length-1],cmp:'cmp',fund:'JIBAR 3M',tab:'overview',pos:{},userSelectedClose:false};
 try{S.pos=JSON.parse(localStorage.getItem('zarswap_pos')||'{}')}catch(e){}
 let M=null,P=null;
-const LIVE={daily:null,intraday:null,spreads:null,history:{},settlement:null,besa:{},errors:[]};
+const LIVE={daily:null,intraday:null,spreads:null,history:{},curveHistory:null,settlement:null,besa:{},errors:[]};
 function priorRows(rows){return rows.map(r=>({...r,mtm:r.mtm==null||r.measure==='price'?r.mtm:r.mtm-r.chg_bp/100,chg_bp:0}))}
 
 function overlayDaily(rows, payload){
@@ -819,20 +824,40 @@ R.curves=()=>{
     {k:'df',h:'DF',v:r=>M.O.df(r.ten),f:r=>f(M.O.df(r.ten),6)},{k:'z',h:'Zero NACC %',v:r=>f(M.O.zero(r.ten)*100,3)},{k:'err',h:'Reprice bp',f:r=>f(r.err,3)}],M.oisInputs);
   renderCurveShape();
 };
-let curveTimer=null;
-function renderCurveShape(dateOverride){
-  const dates=Object.keys(CLOSES).sort();const chosen=dateOverride||$('curvePlayDate')?.value||dates.at(-1);
-  const rows=parseCSV(CLOSES[chosen]||CLOSES[M.date]);const bonds=rows.filter(r=>r.section==='BOND'&&r.group==='Govt nominal'&&Number(r.years)>0).map(r=>({code:r.code,x:+r.years,y:+r.mtm})).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)).sort((a,b)=>a.x-b.x);
-  const at=t=>{if(t<=bonds[0]?.x)return bonds[0]?.y;for(let i=1;i<bonds.length;i++)if(t<=bonds[i].x){const a=bonds[i-1],b=bonds[i],w=(t-a.x)/(b.x-a.x);return a.y+(b.y-a.y)*w}return bonds.at(-1)?.y};
-  const slope=(a,b)=>(at(b)-at(a))*100;
-  const s2=slope(2,10),s5=slope(5,10),s10=slope(10,20),fly=(2*at(10)-at(5)-at(20))*100;
-  const k=[['2s10s slope',`${s2.toFixed(1)} bp`],['5s10s slope',`${s5.toFixed(1)} bp`],['10s20s slope',`${s10.toFixed(1)} bp`],['5s10s20s butterfly',`${fly.toFixed(1)} bp`],['Curve regime',s2>50?'Steep':s2<0?'Inverted':'Moderately upward']];
-  $('curveShapeKpis').innerHTML=k.map(([l,v],i)=>`<div class="kpi" style="animation-delay:${i*.06}s"><div class="l">${l}</div><div class="v" style="font-size:19px">${v}</div></div>`).join('');
-  chart('cCurveShape',[line(`Nominal curve · ${chosen}`,bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.nom,{pointRadius:3,tension:.2,fill:true,backgroundColor:'rgba(227,176,98,.07)'}),dots('Observed bond marks',bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.paper,{pointRadius:4})],{yt:'Yield %',xt:'Years to maturity'});
-  const regime=s2<0?'inverted at the front end':s2<35?'gently upward':'steeply upward';const flyText=fly>8?'belly is cheap versus the wings':fly< -8?'belly is rich versus the wings':'belly is broadly aligned with the wings';
-  $('curveShapeText').innerHTML=`<b>${chosen} curve read:</b> The nominal government curve is ${regime}. The 2s10s slope is <b>${s2.toFixed(1)}bp</b>, while the 10s20s long-end slope is <b>${s10.toFixed(1)}bp</b>. The 5s10s20s butterfly is <b>${fly.toFixed(1)}bp</b>; on this sign convention the ${flyText}. Compare this with swap and OIS slopes before treating a bond-curve move as a macro signal. This is a descriptive shape read, not a trade recommendation.`;
-  if($('curvePlayDate'))$('curvePlayDate').value=chosen;
-  if(!$('curvePlayDate').dataset.ready){$('curvePlayDate').innerHTML=dates.map(d=>`<option value="${d}">${d}</option>`).join('');$('curvePlayDate').value=chosen;$('curvePlayDate').dataset.ready='1';$('curvePlayDate').onchange=()=>{if(curveTimer){clearInterval(curveTimer);curveTimer=null;$('curvePlayBtn').textContent='▶ Play curve history'}renderCurveShape($('curvePlayDate').value)};$('curvePlayBtn').onclick=()=>{if(curveTimer){clearInterval(curveTimer);curveTimer=null;$('curvePlayBtn').textContent='▶ Play curve history';return}let i=Math.max(0,dates.indexOf($('curvePlayDate').value));$('curvePlayBtn').textContent='Ⅱ Pause playback';curveTimer=setInterval(()=>{i=(i+1)%dates.length;renderCurveShape(dates[i])},1350)};}
+let curveTimer=null,curveIndex=0;
+function curveFrames(){return LIVE.curveHistory?.frames||[]}
+function stopCurvePlayback(){if(curveTimer){clearInterval(curveTimer);curveTimer=null}const b=$('curvePlayBtn');if(b)b.textContent='▶ Play'}
+function initCurvePlayback(){
+  const slider=$('curvePlayIndex'),btn=$('curvePlayBtn'),speed=$('curvePlaySpeed');if(!slider||slider.dataset.ready)return;slider.dataset.ready='1';
+  slider.addEventListener('input',()=>{stopCurvePlayback();renderCurveShapeFrame(+slider.value)});
+  btn.addEventListener('click',()=>{if(curveTimer){stopCurvePlayback();return}const frames=curveFrames();if(frames.length<2)return;if(curveIndex>=frames.length-1)curveIndex=0;btn.textContent='Ⅱ Pause';curveTimer=setInterval(()=>{if(curveIndex>=frames.length-1){stopCurvePlayback();return}renderCurveShapeFrame(curveIndex+1)},+(speed.value||1400))});
+  speed.addEventListener('change',()=>{if(curveTimer){stopCurvePlayback();btn.click()}});
+}
+function renderCurveShape(){
+  initCurvePlayback();
+  if(curveFrames().length){renderCurveShapeFrame(curveIndex);return}
+  const dates=Object.keys(CLOSES).sort(),chosen=dates.at(-1),rows=parseCSV(CLOSES[chosen]);
+  const bonds=rows.filter(r=>r.section==='BOND'&&r.group==='Govt nominal'&&Number(r.years)>0).map(r=>({code:r.code,x:+r.years,y:+r.mtm})).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)).sort((a,b)=>a.x-b.x);
+  renderCurveArchiveFrame(chosen,bonds,dates.length);
+}
+function renderCurveShapeFrame(index){
+  const frames=curveFrames();if(!frames.length)return;curveIndex=Math.max(0,Math.min(frames.length-1,index));
+  renderCurveShapeData(frames[curveIndex].date,frames[curveIndex].bonds,true,frames.length,curveIndex);
+}
+function renderCurveArchiveFrame(date,bonds,count){renderCurveShapeData(date,bonds,false,count,0)}
+function renderCurveShapeData(chosen,bonds,daily,count,index){
+  if(!bonds||bonds.length<2){$('curveShapeText').textContent='Not enough observed nominal bond marks to construct a curve for this date.';return}
+  const at=t=>{if(t<bonds[0].x||t>bonds.at(-1).x)return null;for(let i=1;i<bonds.length;i++)if(t<=bonds[i].x){const a=bonds[i-1],b=bonds[i],w=(t-a.x)/(b.x-a.x);return a.y+(b.y-a.y)*w}return bonds.at(-1).y};
+  const slope=(a,b)=>{const x=at(a),y=at(b);return Number.isFinite(x)&&Number.isFinite(y)?(y-x)*100:null},s2=slope(2,10),s5=slope(5,10),s10=slope(10,20),y5=at(5),y10=at(10),y20=at(20),fly=[y5,y10,y20].every(Number.isFinite)?(2*y10-y5-y20)*100:null;
+  const bpv=n=>Number.isFinite(n)?`${n.toFixed(1)} bp`:'—';
+  const regimeLabel=!Number.isFinite(s2)?'Insufficient span':s2>50?'Steep':s2<0?'Inverted':'Moderately upward';
+  const k=[['2s10s slope',bpv(s2)],['5s10s slope',bpv(s5)],['10s20s slope',bpv(s10)],['5s10s20s butterfly',bpv(fly)],['Curve regime',regimeLabel]];
+  $('curveShapeKpis').innerHTML=k.map(([l,v],i)=>`<div class="kpi" style="animation-delay:${i*.045}s"><div class="l">${l}</div><div class="v" style="font-size:19px">${v}</div></div>`).join('');
+  chart('cCurveShape',[line(`Nominal government curve · ${chosen}`,bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.nom,{pointRadius:0,pointHoverRadius:6,tension:.16,fill:true,backgroundColor:'rgba(227,176,98,.075)',borderWidth:2.4}),dots('Observed bond marks',bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.paper,{pointRadius:3.5,pointHoverRadius:7})],{yt:'Yield %',xt:'Years to maturity',xmax:Math.max(30,Math.ceil(bonds.at(-1).x))});
+  if(daily){$('curvePlayDateLabel').textContent=`${lDate(chosen)} · daily close`;$('curvePlayCounter').textContent=`${(index+1).toLocaleString()} / ${count.toLocaleString()} observations`;$('curveHistoryStatus').textContent=`rbond API · ${count.toLocaleString()} daily curves`;const sl=$('curvePlayIndex');sl.max=String(count-1);sl.value=String(index);sl.disabled=false}
+  else{$('curvePlayDateLabel').textContent=`${lDate(chosen)} · embedded month-end archive`;$('curvePlayCounter').textContent=`${count} month-end closes`;$('curveHistoryStatus').textContent='Daily API unavailable · archive fallback';const sl=$('curvePlayIndex');sl.max='0';sl.value='0';sl.disabled=true}
+  const regime=!Number.isFinite(s2)?'not fully observable across the 2–10Y span':s2<0?'inverted at the front end':s2<35?'gently upward':'steeply upward',flyText=!Number.isFinite(fly)?'not observable across the full 5–20Y butterfly':fly>8?'belly is cheap versus the wings':fly< -8?'belly is rich versus the wings':'belly is broadly aligned with the wings';
+  $('curveShapeText').innerHTML=`<b>${chosen} curve read:</b> The observed nominal government curve is ${regime}. The 2s10s slope is <b>${bpv(s2)}</b>, while the 10s20s long-end slope is <b>${bpv(s10)}</b>. The 5s10s20s butterfly is <b>${bpv(fly)}</b>; on this sign convention the ${flyText}. ${daily?'Source: rbond.co.za daily instrument history; observed bond yields are joined linearly between actual maturities.':'Source: embedded JSE MTM month-end archive.'} Descriptive market analysis, not a trade recommendation.`;
 }
 
 
@@ -1201,6 +1226,7 @@ async function refreshMarketFeeds(){
   if(spreads.status==='fulfilled')LIVE.spreads=spreads.value;else LIVE.errors.push(`rbond spreads: ${spreads.reason.message}`);
   renderLive();
   if(LIVE.daily&&!Object.keys(LIVE.history).length)refreshHistorySeries();
+  if(LIVE.daily&&!LIVE.curveHistory)refreshCurveHistory();
   if(LIVE.daily){
     const bcLink=$('bcExternal');if(bcLink){const code=$('bcB')?.value||'R2030',settle=LIVE.daily.settlement_date||'',yy=$('bcY')?.value||'';bcLink.href=`https://rbond.co.za/?bond=${encodeURIComponent(code)}&settle=${encodeURIComponent(settle)}&yield=${encodeURIComponent(yy)}`;}
     if($('bcSettle')&&!$('bcSettle').value)$('bcSettle').value=LIVE.daily.settlement_date||'';
@@ -1230,6 +1256,39 @@ async function refreshHistorySeries(){
       .filter(q=>q.date&&q.y!=null).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   });
   if(S.tab==='history')renderHistory();
+}
+async function refreshCurveHistory(){
+  const codes=['R188','R2030','R213','R2032','R2033','R2035','R2037','R2040','R2044','R2048','R2053'];
+  const fromText='2018-01-01';
+  const status=$('curveHistoryStatus');if(status)status.textContent='Fetching daily rbond history…';
+  const [results,reference]=await Promise.all([Promise.allSettled(codes.map(code=>getJSON(`${RBOND_API}/rates/${code}?from=${fromText}`))),getJSON(`${RBOND_API}/bonds`).catch(()=>null)]);
+  const maturityMap={};
+  const latest=LIVE.daily?.data||LIVE.daily?.rates||[];
+  const refs=Array.isArray(reference)?reference:(reference?.data||reference?.bonds||reference?.instruments||[]);
+  for(const q of [...refs,...latest]){const c=q.bond||q.code||q.symbol;if(c)maturityMap[c]=normMatDate(q.maturity||q.maturity_date||q.bond_maturity||q.mat_date)||maturityMap[c]||null}
+  const normMatDate=v=>{if(!v)return null;const z=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(z))return z.slice(0,10);let m=z.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
+  const framesByDate=new Map();let loaded=0,total=0;
+  results.forEach((res,i)=>{
+    if(res.status!=='fulfilled'){LIVE.errors.push(`curve history ${codes[i]}: ${res.reason.message}`);return}
+    const raw=res.value,arr=Array.isArray(raw)?raw:(raw.data||raw.history||raw.rates||[]);if(arr.length)loaded++;
+    maturityMap[codes[i]]=normMatDate(raw.maturity||raw.maturity_date||raw.bond_maturity)||maturityMap[codes[i]]||null;
+    for(const q of arr){
+      const date=String(q.date||q.as_of_date||q.trade_date||q.report_date||'').slice(0,10),y=numFirst(q,['yield_pct','yield','rate']);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||y==null)continue;
+      let maturity=normMatDate(q.maturity||q.maturity_date||q.bond_maturity||maturityMap[codes[i]]);
+      if(!maturity){const lastDate=Object.keys(CLOSES).sort().at(-1),[yy,mm,dd]=lastDate.split('-').map(Number),embedded=parseCSV(CLOSES[lastDate]).find(r=>r.code===codes[i]);if(embedded?.years)maturity=new Date(Date.UTC(yy,mm-1,dd)+(+embedded.years)*365.25*86400000).toISOString().slice(0,10)}
+      const mat=new Date(String(maturity||'').slice(0,10)+'T00:00:00Z'),obs=new Date(date+'T00:00:00Z');
+      let years=Number.isFinite(mat.getTime())?(mat-obs)/(365.25*86400000):numFirst(q,['years_to_maturity','years','tenor']);
+      if(!(years>0)||!Number.isFinite(years))continue;
+      if(!framesByDate.has(date))framesByDate.set(date,[]);
+      framesByDate.get(date).push({code:codes[i],x:years,y});total++;
+    }
+  });
+  const frames=[...framesByDate.entries()].map(([date,bonds])=>({date,bonds:bonds.sort((a,b)=>a.x-b.x)})).filter(f=>f.bonds.length>=3).sort((a,b)=>a.date.localeCompare(b.date));
+  LIVE.curveHistory={frames,loaded,total,from:fromText,codes};
+  if(frames.length){curveIndex=frames.length-1;historyCurveIndex=frames.length-1;if(S.tab==='curves')renderCurveShape();if(S.tab==='history')renderHistory();}
+  else if(S.tab==='curves')renderCurveShape();else if(S.tab==='history')renderHistory();
+  if(status)status.textContent=frames.length?`rbond API · ${frames.length.toLocaleString()} daily curves`:'Daily curve history unavailable';
 }
 function renderLearn(){
   const xs=grid(0.25,30,100);
@@ -1278,7 +1337,25 @@ function renderLearn(){
   ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);
   update();
 }
+let historyCurveTimer=null,historyCurveIndex=0;
+function stopHistoryCurve(){if(historyCurveTimer){clearInterval(historyCurveTimer);historyCurveTimer=null}const b=$('historyCurvePlay');if(b)b.textContent='▶ Play'}
+function renderHistoryCurveFrame(index){
+  const frames=curveFrames(),slider=$('historyCurveIndex');if(!frames.length){$('historyCurveStatus').textContent='Daily curve history unavailable; month-end archive remains below.';return}
+  historyCurveIndex=Math.max(0,Math.min(frames.length-1,Number(index)||0));const frame=frames[historyCurveIndex],bonds=frame.bonds;
+  $('historyCurveDate').textContent=`${lDate(frame.date)} · observed daily close`;$('historyCurveCount').textContent=`${(historyCurveIndex+1).toLocaleString()} / ${frames.length.toLocaleString()}`;
+  $('historyCurveStatus').textContent=`${bonds.length} observed nominal bond marks · rbond.co.za · CC BY 4.0`;
+  if(slider){slider.max=String(frames.length-1);slider.value=String(historyCurveIndex);slider.disabled=false}
+  chart('cHistoryCurvePlay',[line(`Nominal government curve · ${frame.date}`,bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.nom,{pointRadius:0,pointHoverRadius:6,tension:.12,fill:true,backgroundColor:'rgba(227,176,98,.07)',borderWidth:2.4}),dots('Observed bond marks',bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.paper,{pointRadius:3.5,pointHoverRadius:7})],{yt:'Yield %',xt:'Remaining maturity (years)',xmax:Math.max(30,Math.ceil(bonds.at(-1).x))});
+}
+function initHistoryCurvePlayback(){
+  const slider=$('historyCurveIndex'),btn=$('historyCurvePlay'),speed=$('historyCurveSpeed');if(!slider||slider.dataset.ready)return;slider.dataset.ready='1';
+  slider.addEventListener('input',()=>{stopHistoryCurve();renderHistoryCurveFrame(+slider.value)});
+  btn.addEventListener('click',()=>{if(historyCurveTimer){stopHistoryCurve();return}const frames=curveFrames();if(frames.length<2)return;if(historyCurveIndex>=frames.length-1)historyCurveIndex=0;btn.textContent='Ⅱ Pause';historyCurveTimer=setInterval(()=>{if(historyCurveIndex>=frames.length-1){stopHistoryCurve();return}renderHistoryCurveFrame(historyCurveIndex+1)},+(speed.value||1400))});
+  speed.addEventListener('change',()=>{if(historyCurveTimer){stopHistoryCurve();btn.click()}});
+}
 function renderHistory(){
+  initHistoryCurvePlayback();
+  if(curveFrames().length)renderHistoryCurveFrame(historyCurveIndex);
   const dates=Object.keys(CLOSES).sort(),hist=dates.map(d=>({d,rows:parseCSV(CLOSES[d])}));
   const dailyMap=Object.entries(LIVE.history||{}).filter(([k,v])=>v?.length);
   const dailyLabels=[...new Set(dailyMap.flatMap(([code,arr])=>arr.map(q=>q.date)))].sort();
