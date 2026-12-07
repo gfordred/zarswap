@@ -1260,36 +1260,51 @@ async function refreshHistorySeries(){
 async function refreshCurveHistory(){
   const codes=['R188','R2030','R213','R2032','R2033','R2035','R2037','R2040','R2044','R2048','R2053'];
   const fromText='2018-01-01';
-  const status=$('curveHistoryStatus');if(status)status.textContent='Fetching daily rbond history…';
-  const [results,reference]=await Promise.all([Promise.allSettled(codes.map(code=>getJSON(`${RBOND_API}/rates/${code}?from=${fromText}`))),getJSON(`${RBOND_API}/bonds`).catch(()=>null)]);
-  const maturityMap={};
-  const latest=LIVE.daily?.data||LIVE.daily?.rates||[];
-  const refs=Array.isArray(reference)?reference:(reference?.data||reference?.bonds||reference?.instruments||[]);
-  for(const q of [...refs,...latest]){const c=q.bond||q.code||q.symbol;if(c)maturityMap[c]=normMatDate(q.maturity||q.maturity_date||q.bond_maturity||q.mat_date)||maturityMap[c]||null}
-  const normMatDate=v=>{if(!v)return null;const z=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(z))return z.slice(0,10);let m=z.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
-  const framesByDate=new Map();let loaded=0,total=0;
-  results.forEach((res,i)=>{
-    if(res.status!=='fulfilled'){LIVE.errors.push(`curve history ${codes[i]}: ${res.reason.message}`);return}
-    const raw=res.value,arr=Array.isArray(raw)?raw:(raw.data||raw.history||raw.rates||[]);if(arr.length)loaded++;
-    maturityMap[codes[i]]=normMatDate(raw.maturity||raw.maturity_date||raw.bond_maturity)||maturityMap[codes[i]]||null;
-    for(const q of arr){
-      const date=String(q.date||q.as_of_date||q.trade_date||q.report_date||'').slice(0,10),y=numFirst(q,['yield_pct','yield','rate']);
+  const status=$('curveHistoryStatus');
+  if(status)status.textContent='Loading daily history · single bulk request…';
+  const histStatus=$('historyCurveStatus');if(histStatus)histStatus.textContent='Loading daily history from rbond.co.za…';
+  // One bulk CSV request avoids 11 simultaneous per-bond requests, browser connection
+  // contention and anonymous API throttling. The endpoint is documented by rbond.
+  try{
+    const url=`${RBOND_API}/history.csv?bond_type=fixed&from=${fromText}`;
+    const requestUrl=rbondUrl(url),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+    let csv;
+    try{const r=await fetch(requestUrl,{cache:'no-store',signal:ctl.signal,headers:{'Accept':'text/csv'}});if(!r.ok)throw new Error(`HTTP ${r.status}`);csv=await r.text()}
+    finally{clearTimeout(tm)}
+    if(!csv||csv.length<40)throw new Error('The API returned an empty history file');
+    const rows=parseCSV(csv),wanted=new Set(codes),framesByDate=new Map();let total=0;
+    const maturityMap={};
+    for(const r of rows){
+      const code=String(r.bond||r.code||'').toUpperCase();
+      if(!wanted.has(code))continue;
+      const date=String(r.report_date||r.date||r.as_of_date||r.trade_date||'').slice(0,10);
+      const y=numFirst(r,['yield_pct','yield','rate','mtm']);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||y==null)continue;
-      let maturity=normMatDate(q.maturity||q.maturity_date||q.bond_maturity||maturityMap[codes[i]]);
-      if(!maturity){const lastDate=Object.keys(CLOSES).sort().at(-1),[yy,mm,dd]=lastDate.split('-').map(Number),embedded=parseCSV(CLOSES[lastDate]).find(r=>r.code===codes[i]);if(embedded?.years)maturity=new Date(Date.UTC(yy,mm-1,dd)+(+embedded.years)*365.25*86400000).toISOString().slice(0,10)}
-      const mat=new Date(String(maturity||'').slice(0,10)+'T00:00:00Z'),obs=new Date(date+'T00:00:00Z');
-      let years=Number.isFinite(mat.getTime())?(mat-obs)/(365.25*86400000):numFirst(q,['years_to_maturity','years','tenor']);
+      const maturity=String(r.bond_maturity||r.maturity||r.maturity_date||'').trim();
+      if(maturity)maturityMap[code]=maturity;
+      const matDate=normMatDate(maturityMap[code]);
+      const obs=new Date(date+'T00:00:00Z');
+      let years=matDate?(new Date(matDate+'T00:00:00Z')-obs)/(365.25*86400000):numFirst(r,['years_to_maturity','years']);
       if(!(years>0)||!Number.isFinite(years))continue;
       if(!framesByDate.has(date))framesByDate.set(date,[]);
-      framesByDate.get(date).push({code:codes[i],x:years,y});total++;
+      framesByDate.get(date).push({code,x:years,y});total++;
     }
-  });
-  const frames=[...framesByDate.entries()].map(([date,bonds])=>({date,bonds:bonds.sort((a,b)=>a.x-b.x)})).filter(f=>f.bonds.length>=3).sort((a,b)=>a.date.localeCompare(b.date));
-  LIVE.curveHistory={frames,loaded,total,from:fromText,codes};
-  if(frames.length){curveIndex=frames.length-1;historyCurveIndex=frames.length-1;if(S.tab==='curves')renderCurveShape();if(S.tab==='history')renderHistory();}
-  else if(S.tab==='curves')renderCurveShape();else if(S.tab==='history')renderHistory();
-  if(status)status.textContent=frames.length?`rbond API · ${frames.length.toLocaleString()} daily curves`:'Daily curve history unavailable';
+    const frames=[...framesByDate.entries()].map(([date,bonds])=>({date,bonds:bonds.sort((a,b)=>a.x-b.x)})).filter(f=>f.bonds.length>=3).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!frames.length)throw new Error(`Bulk history loaded (${rows.length.toLocaleString()} rows), but no usable daily curves were found. Check the API CSV field names.`);
+    LIVE.curveHistory={frames,loaded:codes.length,total,from:fromText,codes,source:'rbond.co.za/api/v1/history.csv'};
+    curveIndex=frames.length-1;historyCurveIndex=frames.length-1;
+    if(S.tab==='curves')renderCurveShape();if(S.tab==='history')renderHistory();
+    const msg=`rbond API · ${frames.length.toLocaleString()} daily curves · ${total.toLocaleString()} observed bond marks · ${frames[0].date} to ${frames.at(-1).date}`;
+    if(status)status.textContent=msg;if(histStatus)histStatus.textContent=msg;
+  }catch(e){
+    const msg=e.name==='AbortError'?'Daily history request timed out after 30 seconds. Retry, or check the Cloudflare proxy.':`Daily history failed: ${e.message}`;
+    if(status)status.textContent=msg;if(histStatus)histStatus.textContent=msg;
+    LIVE.curveHistory={frames:[],loaded:0,total:0,error:msg};
+    if(S.tab==='curves')renderCurveShape();if(S.tab==='history')renderHistory();
+  }
 }
+function normMatDate(v){if(!v)return null;const z=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(z))return z.slice(0,10);let m=z.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null}
+
 function renderLearn(){
   const xs=grid(0.25,30,100);
   chart('cLearnShapes',[
