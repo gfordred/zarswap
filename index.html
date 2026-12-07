@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRjE2MjAiLz48cGF0aCBkPSJNMTIgMThoNDB2N0wyNSA0NGgyN3Y3SDEydi03bDI3LTE5SDEyeiIgZmlsbD0iI0UzQjA2MiIvPjxwYXRoIGQ9Ik00NyAxMGg1djhoLTV6TTUyIDEzaDV2NWgtNXoiIGZpbGw9IiM3QUFFRTAiLz48cGF0aCBkPSJNMTAgNTVoNDQiIHN0cm9rZT0iIzdBQUVFMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PC9zdmc+">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjQ2IiByeD0iMTIiIGZpbGw9IiMxODI1MzYiIHN0cm9rZT0iIzQwNTE2QSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMTAgMTMuNUgzNkwxMyAzNC41SDM4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFM0IwNjIiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWNhcD0ic3F1YXJlIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTEwIDM5SDM4IiBzdHJva2U9IiM3QUFFRTAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjEzLjUiIHI9IjMuMSIgZmlsbD0iIzc0QzdBNCIgc3Ryb2tlPSIjMTgyNTM2IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxjaXJjbGUgY3g9IjEzIiBjeT0iMzQuNSIgcj0iMS43IiBmaWxsPSIjRjJENUE0Ii8+PC9zdmc+">
 <meta name="theme-color" content="#0F1620">
 <title>ZARSwap | South African Fixed-Income Intelligence</title>
 <meta name="description" content="South African fixed-income intelligence: daily government bond data, JIBAR and ZARONIA curves, BESA pricing, relative value, carry, roll and risk.">
@@ -20,12 +20,18 @@
   --serif:'IBM Plex Serif',Georgia,serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--paper);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;min-height:100vh}
+html{background:#0F1620;color-scheme:dark}
+body{background:#0F1620;color:var(--paper);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;min-height:100vh}
 a{color:var(--ochre);text-underline-offset:2px}
 :focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
 .mast{max-width:1680px;margin:0 auto;padding:22px 24px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
-.brand{font:600 15px var(--serif);color:var(--ochre);margin-bottom:10px}
-.brand span{color:var(--mute);font-weight:400;margin-left:6px}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:12px;color:var(--paper)}
+.brand-mark{width:39px;height:39px;flex:0 0 39px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.22))}
+.brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand-name{font:600 19px/.98 var(--serif);letter-spacing:.045em;color:var(--paper)}
+.brand-name strong{color:var(--ochre);font-weight:600}
+.brand span{font:500 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:600px){.brand{margin-bottom:9px}.brand-mark{width:34px;height:34px;flex-basis:34px}.brand-name{font-size:17px}.brand span{font-size:9px;letter-spacing:.11em}}
 h1{font:500 31px/1.15 var(--serif);color:var(--paper);letter-spacing:-.005em;max-width:34ch}
 .lede{font:400 16px/1.55 var(--serif);color:var(--text2);margin-top:8px;max-width:70ch}
 .lede b{color:var(--paper);font-weight:500}
@@ -36,6 +42,11 @@ input[type=number]{width:96px;text-align:right}
 .tape{max-width:1680px;margin:0 auto;padding:0 24px;display:flex;overflow-x:auto;scrollbar-width:thin;border-top:1px solid var(--rule)}
 .tape .t{padding:8px 16px 8px 0;margin-right:16px;border-right:1px solid var(--rule);white-space:nowrap;font-size:13.5px}
 .tape .t:last-child{border-right:0}
+.tape .t i{display:inline-block;animation:tapeFlash 1.05s cubic-bezier(.2,.75,.25,1) both}
+@keyframes tapeFlash{0%{opacity:.35;transform:translateY(5px);color:var(--ochre)}55%{opacity:1;color:var(--paper)}100%{opacity:1;transform:translateY(0);color:var(--paper)}}
+.kpi .v{animation:valueIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes valueIn{0%{opacity:.35;transform:translateY(7px);filter:blur(2px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}canvas{transition:none!important}}
 .tape .t b{color:var(--text2);font-weight:400;margin-right:6px}
 .tape .t i{font-style:normal;color:var(--paper);font-weight:500}
 nav{position:sticky;top:0;z-index:20;background:rgba(15,22,32,.96);backdrop-filter:blur(6px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
@@ -181,13 +192,32 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 .risk-scenario-highlight{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 4px}.risk-scenario-highlight>div{padding:11px 13px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid var(--rule)}.risk-scenario-highlight span{display:block;color:var(--mute);font-size:10px;margin-bottom:5px}.risk-scenario-highlight b{font-size:18px;font-variant-numeric:tabular-nums}
 .risk-chart{height:230px;margin-top:8px}.risk-chart canvas{max-height:230px}.risk-insight{padding:12px 14px;margin-top:7px;background:rgba(255,255,255,.035);border-left:2px solid var(--ochre);border-radius:0 8px 8px 0;color:var(--mute);font-size:12px;line-height:1.55}.risk-readout{font-size:13px;line-height:1.7;color:var(--mute);padding:8px 0}.risk-readout .readout-line{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid var(--rule)}.risk-readout .readout-line b{color:var(--paper);text-align:right}.risk-footnote{font-size:10px;line-height:1.55;color:var(--mute);padding:12px;border-radius:8px;background:rgba(255,255,255,.03);margin-top:12px}#rkPos table{min-width:560px}#rkPos input{max-width:84px;text-align:right;font-variant-numeric:tabular-nums}#rkScen table{font-size:11px}#rkScen td:last-child{font-weight:750;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.risk-intro,.risk-card-head{align-items:flex-start;flex-direction:column}.risk-badge{margin-top:5px}.risk-card-head .row{justify-content:flex-start}}
+/* ZARSwap institutional dark theme — enforce across the entire document */
+html,body{background-color:#0F1620!important;color:#E8E3D8;color-scheme:dark}
+body{background-image:radial-gradient(ellipse at 50% -18%,rgba(55,78,105,.16),transparent 58%)}
+main{background:transparent}
+.card,.kpi,.panel,.modal,.dropdown-menu{background-color:#151E2A;color:#E8E3D8;border-color:#263243}
+input,select,textarea{background-color:#1B2635!important;color:#E8E3D8!important;border:1px solid #33415A!important}
+input::placeholder,textarea::placeholder{color:#6B7685}
+button,.btn{color:#E8E3D8;border-color:#33415A}
+button:hover,.btn:hover{color:#F5F0E7}
+th{background-color:#151E2A;color:#A9B1BC}
+td{color:#E8E3D8;border-bottom-color:#263243}
+tbody tr:hover td{background-color:#1B2635}
+::selection{background:rgba(227,176,98,.3);color:#F5F0E7}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0F1620}::-webkit-scrollbar-thumb{background:#33415A;border-radius:8px}
 </style>
 </head>
 <body>
 <header>
   <div class="mast">
     <div>
-      <div class="brand">zarswap<span>South African fixed-income intelligence</span></div>
+      <div class="brand" aria-label="ZARSwap — South African fixed-income intelligence">
+        <svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="ZARSwap mark" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 11H40L13 37H40" fill="none" stroke="#E3B062" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <div class="brand-copy"><div class="brand-name"><strong>ZAR</strong>SWAP</div><span>South African fixed-income intelligence</span></div>
+      </div>
       <h1 id="h1">South African rates, curves & relative value</h1>
       <p class="lede" id="lede"></p>
     </div>
@@ -644,7 +674,7 @@ function table(el,cols,rows,opt={}){
 
 /* charts */
 const CH={};
-Chart.defaults.color='#A9B1BC';Chart.defaults.font.family="'IBM Plex Sans Condensed','Arial Narrow',sans-serif";Chart.defaults.font.size=12.5;Chart.defaults.borderColor='#263243';
+Chart.defaults.color='#A9B1BC';Chart.defaults.font.family="'IBM Plex Sans Condensed','Arial Narrow',sans-serif";Chart.defaults.font.size=12.5;Chart.defaults.borderColor='#263243';Chart.defaults.animation={duration:1250,easing:'easeOutQuart'};
 /* one colour per series family, used on every chart */
 const C={nom:'#E3B062',jib:'#7AAEE0',ois:'#74C7A4',real:'#D493B0',fra:'#B9A7E6',ref:'#E8786E',paper:'#E8E3D8',cheap:'#7FCB9B',rich:'#E8786E',grey:'#5C6878'};
 const GRID='#1E2836';
@@ -663,7 +693,7 @@ function chart(id,datasets,o={}){
   else{scales={x:o.categoryX?{type:'category',title:{display:!!o.xt,text:o.xt||''},grid:{color:GRID}}:{type:'linear',min:xmin,max:xmax,title:{display:true,text:o.xt||'Term in years'},grid:{color:GRID}},
       y:{title:{display:!!o.yt,text:o.yt},grid:{color:GRID},...yRange(datasets,'y',xmin,xmax,false),...(o.y||{})}};
     if(datasets.some(d=>d.yAxisID==='y2'))scales.y2={position:'right',title:{display:!!o.y2t,text:o.y2t},grid:{display:false},...yRange(datasets,'y2',xmin,xmax,false)}}
-  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,indexAxis:o.indexAxis||'x',animation:{duration:850,easing:'easeOutQuart'},
+  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,indexAxis:o.indexAxis||'x',animation:{duration:1100,easing:'easeOutQuart',delay:ctx=>Math.min((ctx.dataIndex||0)*5,950)},transitions:{active:{animation:{duration:220}}},
     interaction:{mode:'nearest',intersect:false},
     plugins:{legend:{position:'bottom',align:'start',labels:{boxWidth:14,boxHeight:3,padding:14,color:'#A9B1BC'}},
       tooltip:{backgroundColor:'#1B2635',borderColor:'#33415A',borderWidth:1,titleColor:'#E8E3D8',bodyColor:'#E8E3D8',padding:9,
@@ -1203,9 +1233,9 @@ function renderHistory(){
   $('historyDailyStatus').textContent=dailySeries.length?`${dailySeries.length} bond histories loaded from rbond.co.za. Source observations: ${Object.values(LIVE.history).reduce((n,a)=>n+a.length,0)}.`:'Daily history unavailable; month-end archive below remains available.';
   const codes=['R2030','R2032','R2035','R2037','R2040','R2048','R2053'];
   const series=codes.map((code,i)=>({label:code,data:hist.map(h=>{const r=h.rows.find(x=>x.section==='BOND'&&x.group==='Govt nominal'&&x.code===code);return r?{x:dates.indexOf(h.d),y:r.mtm}:null}).filter(Boolean),showLine:true,borderColor:[C.nom,C.jib,C.ois,C.real,C.fra,C.rose||'#D493B0',C.paper][i],backgroundColor:'transparent',pointRadius:3,tension:0}));
-  chart('cHistory',series,{type:'line',labels:dates.map(d=>d.slice(0,7)),yt:'Yield %'});
+  chart('cHistory',series,{type:'line',labels:dates.map(d=>d.slice(0,7)),categoryX:true,yt:'Yield %',xt:'Month-end observation'});
   const slope=(a,b)=>hist.map(h=>{const x=h.rows.find(r=>r.section==='BOND'&&r.code===a),y=h.rows.find(r=>r.section==='BOND'&&r.code===b);return x&&y?(y.mtm-x.mtm)*100:null});
-  chart('cHistorySlope',[{label:'R2030–R2040',data:slope('R2030','R2040'),borderColor:C.nom,backgroundColor:'transparent',tension:0},{label:'R2035–R2053',data:slope('R2035','R2053'),borderColor:C.ois,backgroundColor:'transparent',tension:0}],{type:'line',labels:dates.map(d=>d.slice(0,7)),yt:'bp'});
+  chart('cHistorySlope',[{label:'R2030–R2040',data:slope('R2030','R2040'),borderColor:C.nom,backgroundColor:'rgba(227,176,98,.08)',fill:true,tension:.22,pointRadius:2.5,pointHoverRadius:6,borderWidth:2,spanGaps:false},{label:'R2035–R2053',data:slope('R2035','R2053'),borderColor:C.ois,backgroundColor:'transparent',tension:.22,pointRadius:2.5,pointHoverRadius:6,borderWidth:2,spanGaps:false}],{type:'line',labels:dates.map(d=>d.slice(0,7)),categoryX:true,yt:'bp',xt:'Month-end observation'});
   const bs=M.bonds.filter(b=>b.T>=0.5&&!b.dupe);
   chart('cHistoryRV',[{label:'Yield minus Svensson fit (bp)',data:bs.map(b=>b.resid),backgroundColor:bs.map(b=>b.resid>0?C.cheap:C.rich)}],{type:'bar',labels:bs.map(b=>b.code),yt:'bp'});
   $('historyKpis').innerHTML=[['Month-end closes',dates.length],['First archive',dates[0]],['Latest archive',dates.at(-1)],['Nominal bond points',M.bonds.length]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
