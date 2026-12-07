@@ -20,7 +20,7 @@
   --serif:'IBM Plex Serif',Georgia,serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--ink);color:var(--paper);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;min-height:100vh}
+body{background:var(--paper);color:var(--paper);font:14px/1.45 var(--sans);font-variant-numeric:tabular-nums;min-height:100vh}
 a{color:var(--ochre);text-underline-offset:2px}
 :focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
 .mast{max-width:1680px;margin:0 auto;padding:22px 24px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
@@ -171,6 +171,16 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 .dur-yield-strip{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:13px;padding-top:10px;border-top:1px solid var(--rule);font-size:12px;color:var(--text2)}
 .dur-yield-strip b{color:var(--paper);font-variant-numeric:tabular-nums}
 @media(max-width:620px){.dur-market-select{grid-template-columns:1fr}.dur-market-select select{width:100%}.dur-market-meta{grid-column:1}}
+
+/* Risk tab: portfolio-first visual hierarchy */
+.risk-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:22px 24px;margin:0 0 14px;border:1px solid var(--rule);border-radius:14px;background:radial-gradient(ellipse at 85% 20%,rgba(197,151,73,.14),transparent 42%),linear-gradient(115deg,rgba(22,39,57,.96),rgba(12,22,34,.96))}
+.risk-intro h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.035em;margin:7px 0 6px}.risk-intro p{max-width:690px;color:var(--mute);margin:0;font-size:13px;line-height:1.55}.eyebrow{font-size:9px;letter-spacing:.16em;font-weight:800;color:var(--ochre);text-transform:uppercase}
+.risk-badge{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid rgba(197,151,73,.35);padding:9px 12px;border-radius:30px;color:var(--ochre);font-size:9px;letter-spacing:.12em;font-weight:800}.pulse{width:7px;height:7px;border-radius:50%;background:#69b99b;box-shadow:0 0 0 4px rgba(105,185,155,.12)}
+.risk-kpis{margin-bottom:14px}.risk-kpis .kpi{background:linear-gradient(145deg,rgba(25,42,59,.94),rgba(13,24,36,.96));border-color:rgba(151,174,195,.16);min-height:82px}.risk-kpis .kpi:first-child{border-top:2px solid var(--ochre)}.risk-top,.risk-bottom{align-items:stretch}.risk-bottom{margin-top:12px}.risk-positions,.risk-scenario{min-width:0}
+.risk-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}.risk-card-head h3{margin:5px 0}.risk-card-head .row{justify-content:flex-end;flex-wrap:wrap}.risk-card-head .btn{font-size:10px;padding:7px 10px}
+.risk-scenario-highlight{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 4px}.risk-scenario-highlight>div{padding:11px 13px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid var(--rule)}.risk-scenario-highlight span{display:block;color:var(--mute);font-size:10px;margin-bottom:5px}.risk-scenario-highlight b{font-size:18px;font-variant-numeric:tabular-nums}
+.risk-chart{height:230px;margin-top:8px}.risk-chart canvas{max-height:230px}.risk-insight{padding:12px 14px;margin-top:7px;background:rgba(255,255,255,.035);border-left:2px solid var(--ochre);border-radius:0 8px 8px 0;color:var(--mute);font-size:12px;line-height:1.55}.risk-readout{font-size:13px;line-height:1.7;color:var(--mute);padding:8px 0}.risk-readout .readout-line{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-bottom:1px solid var(--rule)}.risk-readout .readout-line b{color:var(--paper);text-align:right}.risk-footnote{font-size:10px;line-height:1.55;color:var(--mute);padding:12px;border-radius:8px;background:rgba(255,255,255,.03);margin-top:12px}#rkPos table{min-width:560px}#rkPos input{max-width:84px;text-align:right;font-variant-numeric:tabular-nums}#rkScen table{font-size:11px}#rkScen td:last-child{font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.risk-intro,.risk-card-head{align-items:flex-start;flex-direction:column}.risk-badge{margin-top:5px}.risk-card-head .row{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -276,15 +286,14 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 
 <!-- RISK -->
 <section class="tab" id="t-risk">
-  <div class="kpis" id="rkKpis"></div>
-  <div class="grid g2">
-    <div class="card"><h3>Positions</h3><span class="sub2">Nominal in R m. Positive means long the bond or receiving fixed. Kept in this browser.</span>
-      <div class="row"><button class="btn" id="rkClear">Clear positions</button><button class="btn" id="rkDemo">Load a sample book</button><button class="btn" id="rkExport">Download positions</button></div>
-      <div class="tw" id="rkPos"></div></div>
-    <div class="card"><h3>Scenario P&amp;L</h3><span class="sub2">DV01 plus convexity, in rand.</span><div class="tw" id="rkScen"></div>
-      <h3 class="h3b">Key-rate buckets</h3><span class="sub2">DV01 in rand per bp.</span><div class="cv short"><canvas id="cKR"></canvas></div>
-      <div id="rkHedge" class="note"></div></div>
+  <div class="risk-intro"><div><div class="eyebrow">PORTFOLIO RISK · LIVE CLOSE</div><h2>See the book before the market moves.</h2><p>Illustrative South African rates portfolio, loaded by default. Change notionals to stress your own positions; risk recalculates against the selected close.</p></div><div class="risk-badge"><span class="pulse"></span><span id="rkBookStatus">DEMO BOOK · EDITABLE</span></div></div>
+  <div class="kpis risk-kpis" id="rkKpis"></div>
+  <div class="grid g2 risk-top">
+    <div class="card risk-positions"><div class="risk-card-head"><div><div class="eyebrow">01 / PORTFOLIO CONSTRUCTION</div><h3>Positions &amp; exposures</h3><span class="sub2">Notional in R millions · positive = long bond / receive fixed.</span></div><div class="row"><button class="btn" id="rkDemo">Reset demo</button><button class="btn" id="rkClear">Clear</button><button class="btn" id="rkExport">Export CSV</button></div></div><div class="tw" id="rkPos"></div></div>
+    <div class="card risk-scenario"><div class="eyebrow">02 / MARKET SHOCKS</div><h3>Scenario P&amp;L</h3><span class="sub2">Estimated mark-to-market impact · rand. Bond convexity included; swaps are DV01-only.</span><div class="risk-scenario-highlight" id="rkBestWorst"></div><div class="cv risk-chart"><canvas id="cRiskScen"></canvas></div><div class="tw" id="rkScen"></div></div>
   </div>
+  <div class="grid g2 risk-bottom"><div class="card"><div class="eyebrow">03 / CURVE EXPOSURE</div><h3>Where the risk sits</h3><span class="sub2">Net DV01 by key-rate bucket · rand per basis point. Positive = long duration; negative = short.</span><div class="cv risk-chart"><canvas id="cKR"></canvas></div><div id="rkBucketRead" class="risk-insight"></div></div>
+    <div class="card"><div class="eyebrow">04 / HEDGE &amp; INTERPRETATION</div><h3>Risk desk readout</h3><div id="rkHedge" class="risk-readout"></div><div class="risk-footnote">Model convention: BESA/GCH security-level risk where available; otherwise par-equivalent bond risk. Scenario shocks are stylised parallel and curve-shape moves, not full revaluation or executable prices.</div></div></div>
 </section>
 
 <!-- TOOLS -->
@@ -650,11 +659,11 @@ function yRange(datasets,axis,xmin,xmax,isBar){let lo=Infinity,hi=-Infinity;
 function chart(id,datasets,o={}){
   if(CH[id])CH[id].destroy();const el=$(id);if(!el)return;
   const bar=o.type==='bar',xmin=o.xmin??0,xmax=o.xmax??XMAX;let scales;
-  if(bar)scales={x:{grid:{display:false}},y:{grid:{color:GRID},title:{display:!!o.yt,text:o.yt},...yRange(datasets,'y',-1e9,1e9,true),...(o.y||{})}};
+  if(bar&&o.indexAxis==='y')scales={x:{grid:{color:GRID},title:{display:!!o.yt,text:o.yt}},y:{grid:{display:false}}};else if(bar)scales={x:{grid:{display:false}},y:{grid:{color:GRID},title:{display:!!o.yt,text:o.yt},...yRange(datasets,'y',-1e9,1e9,true),...(o.y||{})}};
   else{scales={x:o.categoryX?{type:'category',title:{display:!!o.xt,text:o.xt||''},grid:{color:GRID}}:{type:'linear',min:xmin,max:xmax,title:{display:true,text:o.xt||'Term in years'},grid:{color:GRID}},
       y:{title:{display:!!o.yt,text:o.yt},grid:{color:GRID},...yRange(datasets,'y',xmin,xmax,false),...(o.y||{})}};
     if(datasets.some(d=>d.yAxisID==='y2'))scales.y2={position:'right',title:{display:!!o.y2t,text:o.y2t},grid:{display:false},...yRange(datasets,'y2',xmin,xmax,false)}}
-  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:850,easing:'easeOutQuart'},
+  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,indexAxis:o.indexAxis||'x',animation:{duration:850,easing:'easeOutQuart'},
     interaction:{mode:'nearest',intersect:false},
     plugins:{legend:{position:'bottom',align:'start',labels:{boxWidth:14,boxHeight:3,padding:14,color:'#A9B1BC'}},
       tooltip:{backgroundColor:'#1B2635',borderColor:'#33415A',borderWidth:1,titleColor:'#E8E3D8',bodyColor:'#E8E3D8',padding:9,
@@ -899,22 +908,19 @@ R.risk=()=>{
   riskCalc(ins);
 };
 function riskCalc(ins){
-  let tot=0,gross=0;const bk={'0-3y':0,'3-7y':0,'7-12y':0,'12-20y':0,'20y+':0};
-  ins.forEach(i=>{const n=S.pos[i.id]||0;const d=n*i.dv01;tot+=d;gross+=Math.abs(d);
-    const c=$('pd-'+i.id.replace(/[^A-Za-z0-9]/g,'_'));if(c)c.innerHTML=n?fRs(d):'—';
-    const b=i.T<3?'0-3y':i.T<7?'3-7y':i.T<12?'7-12y':i.T<20?'12-20y':'20y+';bk[b]+=d});
-  const sc=SCEN.map(([n,fn])=>({n,v:ins.reduce((s,i)=>s+pnl(i,S.pos[i.id]||0,fn(i.T)),0)}));
-  sc.push({n:`Replay of moves since ${P.label}`,v:ins.reduce((s,i)=>s+pnl(i,S.pos[i.id]||0,i.replay),0)});
-  table($('rkScen'),[{k:'n',h:'Scenario'},{k:'v',h:'P&L',f:r=>fRs(r.v)}],sc);
+  let tot=0,gross=0;const bk={'0–3y':0,'3–7y':0,'7–12y':0,'12–20y':0,'20y+':0};
+  ins.forEach(i=>{const n=S.pos[i.id]||0,d=n*i.dv01;tot+=d;gross+=Math.abs(d);const c=$('pd-'+i.id.replace(/[^A-Za-z0-9]/g,'_'));if(c)c.innerHTML=n?fRs(d):'—';const b=i.T<3?'0–3y':i.T<7?'3–7y':i.T<12?'7–12y':i.T<20?'12–20y':'20y+';bk[b]+=d});
+  const sc=SCEN.map(([n,fn])=>({n,v:ins.reduce((sum,i)=>sum+pnl(i,S.pos[i.id]||0,fn(i.T)),0)}));sc.push({n:`Replay · ${P.label}`,v:ins.reduce((sum,i)=>sum+pnl(i,S.pos[i.id]||0,i.replay),0)});
+  const best=sc.reduce((a,b)=>b.v>a.v?b:a,sc[0]),worst=sc.reduce((a,b)=>b.v<a.v?b:a,sc[0]);
+  $('rkBestWorst').innerHTML=`<div><span>Best modelled outcome · ${best.n}</span><b class="${best.v>=0?'pos':'neg'}">${best.v>=0?'+':''}${fRs(best.v)}</b></div><div><span>Worst modelled outcome · ${worst.n}</span><b class="${worst.v>=0?'pos':'neg'}">${worst.v>=0?'+':''}${fRs(worst.v)}</b></div>`;
+  table($('rkScen'),[{k:'n',h:'Shock'},{k:'v',h:'P&L',f:r=>`<span class="${r.v>=0?'pos':'neg'}">${r.v>=0?'+':''}${fRs(r.v)}</span>`}],sc);
+  chart('cRiskScen',[{label:'Scenario P&L',data:sc.map(x=>x.v/1000),backgroundColor:sc.map(x=>x.v>=0?C.jib:C.rich),borderRadius:4,barThickness:13}],{type:'bar',labels:sc.map(x=>x.n),indexAxis:'y',yt:'P&L (R ’000)',tip:c=>`${c.label}: ${fRs(c.raw*1000)}`});
   const n10=M.sw(10).dv01,r35=M.bondBy['R2035']?.dv01;
-  $('rkKpis').innerHTML=[['Net DV01',fRs(tot)+' /bp'],['Gross DV01',fR(gross)+' /bp'],['Positions',Object.keys(S.pos).length],
-    ['P&L for a 1 bp rally',fRs(tot)],['10y swap hedge',tot?`${tot>0?'Pay':'Rec'} R${f(Math.abs(tot)/n10,0)}m`:'—'],['R2035 hedge',tot&&r35?`${tot>0?'Sell':'Buy'} R${f(Math.abs(tot)/r35,0)}m`:'—']]
-    .map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:15px">${v}</div></div>`).join('');
-  chart('cKR',[{label:'DV01, rand per bp',data:Object.values(bk),backgroundColor:Object.values(bk).map(v=>v>=0?C.jib:C.rich)}],{type:'bar',labels:Object.keys(bk),
-    y:{ticks:{callback:v=>fR(v)}},tip:c=>fR(c.raw)+' per bp'});
-  $('rkHedge').innerHTML=`Long bond / receive-fixed = positive DV01 (gains when yields fall). Bond P&L includes convexity; swap P&L is DV01 only. DV01 per bond is par-equivalent. Replay applies each instrument's actual move vs ${P.label}.`;
+  $('rkKpis').innerHTML=[['Net DV01',fRs(tot)+' /bp'],['Gross DV01',fR(gross)+' /bp'],['Active lines',Object.values(S.pos).filter(v=>v).length],['P&L · 1bp rally',fRs(tot)],['10y swap hedge',tot?`${tot>0?'Pay':'Rec'} R${f(Math.abs(tot)/n10,0)}m`:'—'],['R2035 hedge',tot&&r35?`${tot>0?'Sell':'Buy'} R${f(Math.abs(tot)/r35,0)}m`:'—']].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:15px">${v}</div></div>`).join('');
+  chart('cKR',[{label:'Net DV01',data:Object.values(bk),backgroundColor:Object.values(bk).map(v=>v>=0?C.jib:C.rich),borderRadius:4,barThickness:25}],{type:'bar',labels:Object.keys(bk),y:{ticks:{callback:v=>fR(v)}},tip:c=>fR(c.raw)+' per bp'});
+  const bucketMax=Object.entries(bk).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];$('rkBucketRead').innerHTML=bucketMax&&bucketMax[1]!==0?`Largest absolute curve concentration: <b>${bucketMax[0]}</b> at <b>${fRs(bucketMax[1])}/bp</b>. ${bucketMax[1]>0?'This bucket benefits from a rally and loses on a sell-off.':'This bucket benefits from a sell-off and loses on a rally.'}`:'No active key-rate exposure.';
+  $('rkHedge').innerHTML=`<div class="readout-line"><span>Directional stance</span><b>${tot>0?'Net long duration':tot<0?'Net short duration':'DV01 neutral'}</b></div><div class="readout-line"><span>Rally / sell-off bias</span><b>${tot>0?'Positive on rally':tot<0?'Positive on sell-off':'Near flat for 1bp'}</b></div><div class="readout-line"><span>10-year swap hedge</span><b>${tot?`${tot>0?'Pay':'Receive'} R${f(Math.abs(tot)/n10,1)}m`:'Not required'}</b></div><div class="readout-line"><span>R2035 hedge equivalent</span><b>${tot&&r35?`${tot>0?'Short':'Long'} R${f(Math.abs(tot)/r35,1)}m`:'Not required'}</b></div><div class="readout-line"><span>Book gross / net DV01</span><b>${fRs(gross)} / ${fRs(tot)}</b></div>`;
 }
-
 /* ---- tools ---- */
 R.tools=()=>{
   const nb=M.bonds.filter(b=>!b.dupe);
@@ -1242,8 +1248,10 @@ function init(){
   renderNav();
   ['cvR','cvF','cvT','fwC','fwS','fwE','spT','spN','spK','spD','bcSettle','bcY','bcN','bsB','bsN','ctA','ctB','ctN'].forEach(id=>$(id).addEventListener('input',tools));
   $('bcB').addEventListener('input',()=>{const b=M.bondBy[$('bcB').value]||M.ilbBy[$('bcB').value];if(b)$('bcY').value=b.y??b.r;tools()});
-  $('rkClear').onclick=()=>{S.pos={};try{localStorage.removeItem('zarswap_pos')}catch(e){};R.risk()};
-  $('rkDemo').onclick=()=>{S.pos={'B:R2035':200,'B:R2040':150,'B:R2048':-120,'B:R2030':-100,'S:10':-150,'S:2':80};try{localStorage.setItem('zarswap_pos',JSON.stringify(S.pos))}catch(e){};R.risk()};
+  const demoBook={'B:R2035':200,'B:R2040':150,'B:R2048':-120,'B:R2030':-100,'S:10':-150,'S:2':80};
+  try{if(!localStorage.getItem('zarswap_pos_initialized')){if(!Object.keys(S.pos).length)S.pos={...demoBook};localStorage.setItem('zarswap_pos',JSON.stringify(S.pos));localStorage.setItem('zarswap_pos_initialized','1')}}catch(e){if(!Object.keys(S.pos).length)S.pos={...demoBook}}
+  $('rkClear').onclick=()=>{S.pos={};try{localStorage.setItem('zarswap_pos','{}');localStorage.setItem('zarswap_pos_initialized','1')}catch(e){};R.risk()};
+  $('rkDemo').onclick=()=>{S.pos={...demoBook};try{localStorage.setItem('zarswap_pos',JSON.stringify(S.pos));localStorage.setItem('zarswap_pos_initialized','1')}catch(e){};R.risk()};
   $('rkExport').onclick=()=>{const ins=riskInstruments();download(`zarswap_positions_${M.date}.csv`,'instrument,years,nominal_Rm,dv01_per_R1m,position_dv01\n'+ins.filter(i=>S.pos[i.id]).map(i=>[i.lbl,f(i.T,3),S.pos[i.id],f(i.dv01,2),f(S.pos[i.id]*i.dv01,2)].join(',')).join('\n'))};
   $('rawQ').oninput=()=>R.data();
   $('dlDaily').onclick=()=>{if(LIVE.daily)download(`rbond_daily_${LIVE.daily.date||'latest'}.json`,JSON.stringify(LIVE.daily,null,2))};
