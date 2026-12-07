@@ -163,6 +163,14 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 .dur-bar.gain{background:var(--sea)}.dur-bar.loss{background:var(--up)}
 .dur-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:9px;border-top:1px solid var(--rule)}
 @media(max-width:620px){.dur-decomp{grid-template-columns:1fr}.dur-price{text-align:left}.dur-zero{margin-right:86px}.dur-viz-title{align-items:start;flex-direction:column}.dur-foot{flex-direction:column}}
+
+.dur-market-select{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:8px 14px;align-items:center;margin:14px 0 18px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid var(--rule);border-radius:5px}
+.dur-market-select label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dur-market-select select{min-width:0;background:#172332;color:var(--paper);border:1px solid var(--rule2);padding:9px 11px;border-radius:3px;font:inherit}
+.dur-market-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--text2);font-size:12px}.dur-market-meta b{color:var(--paper);font-weight:600}
+.dur-yield-strip{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:13px;padding-top:10px;border-top:1px solid var(--rule);font-size:12px;color:var(--text2)}
+.dur-yield-strip b{color:var(--paper);font-variant-numeric:tabular-nums}
+@media(max-width:620px){.dur-market-select{grid-template-columns:1fr}.dur-market-select select{width:100%}.dur-market-meta{grid-column:1}}
 </style>
 </head>
 <body>
@@ -391,9 +399,10 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
   </div>
   <div class="card learn-sim">
     <div class="eyebrow">INTERACTIVE EXPLAINER</div><h3>Duration: what does a 25bp move mean?</h3>
-    <div class="sim-grid"><div><label for="simDur">Modified duration <b id="simDurV">7.0</b></label><input id="simDur" type="range" min="0.5" max="25" step="0.5" value="7"></div><div><label for="simShock">Yield shock (bp) <b id="simShockV">25</b></label><input id="simShock" type="range" min="-200" max="200" step="5" value="25"></div><div><label for="simConv">Convexity <b id="simConvV">65</b></label><input id="simConv" type="range" min="0" max="500" step="5" value="65"></div></div>
+    <div class="dur-market-select"><label for="simBond">Live fixed-rate government bond</label><select id="simBond"><option value="">Loading available bonds…</option></select><div id="simBondMeta" class="dur-market-meta">Live yield and BESA risk measures load from the market feed.</div></div>
+    <div class="sim-grid"><div><label for="simDur">Modified duration <b id="simDurV">—</b></label><input id="simDur" type="range" min="0.5" max="30" step="0.01" value="7"></div><div><label for="simShock">Parallel yield shock (bp) <b id="simShockV">25</b></label><input id="simShock" type="range" min="-200" max="200" step="5" value="25"></div><div><label for="simConv">Convexity <b id="simConvV">—</b></label><input id="simConv" type="range" min="0" max="1000" step="0.1" value="65"></div></div>
     <div class="sim-result" id="simResult"></div><div class="duration-viz" id="durationViz" aria-live="polite"></div>
-    <p class="small-muted">Illustration per R100 market value. Uses a duration/convexity approximation; it is not a BESA revaluation.</p>
+    <p class="small-muted" id="simDisclaimer">Live yield and BESA-derived modified duration / convexity are used where available. Scenario P&amp;L remains a duration-convexity estimate, not a full shocked-cash-flow BESA revaluation.</p>
   </div>
 </section>
 
@@ -1089,7 +1098,7 @@ async function refreshBesa(){
   await Promise.all(Array.from({length:4},worker));
   LIVE.besa={ok,total:bonds.length,settle};
   const status=$('besaStatus');if(status)status.textContent=`BESA API: ${ok}/${bonds.length} securities priced · settlement ${settle}`;
-  if($('tbBonds'))R.bonds();if($('tbILB'))R.infl();if(S.tab==='data')renderDataSources();
+  if($('tbBonds'))R.bonds();if($('tbILB'))R.infl();if(S.tab==='learn')renderLearn();if(S.tab==='data')renderDataSources();
 }
 async function refreshMarketFeeds(){
   LIVE.errors=[];
@@ -1136,25 +1145,45 @@ function renderLearn(){
     line('Flat',xs.map(x=>({x,y:6.3+0.05*Math.log(1+x)})),C.jib),
     line('Inverted',xs.map(x=>({x,y:8.0-2.0*(1-Math.exp(-x/7))})),C.ois)
   ],{yt:'Illustrative yield %',xt:'Years to maturity'});
+  const bondSelect=$('simBond');
+  const fixedBonds=()=>M?.bonds?.filter(b=>b.code&&Number.isFinite(+b.y))||[];
+  const populate=()=>{
+    const list=fixedBonds(),previous=bondSelect.value;
+    if(!list.length){bondSelect.innerHTML='<option value="">Live bond data unavailable</option>';return}
+    bondSelect.innerHTML=list.map(b=>`<option value="${b.code}">${b.code}</option>`).join('');
+    bondSelect.value=list.some(b=>b.code===previous)?previous:(list.find(b=>b.code==='R2035')?.code||list[0].code);
+  };
+  const selected=()=>fixedBonds().find(b=>b.code===bondSelect.value);
   const update=()=>{
-    const d=+$('simDur').value,shock=+$('simShock').value,cv=+$('simConv').value;
-    $('simDurV').textContent=d.toFixed(1);$('simShockV').textContent=shock;$('simConvV').textContent=cv;
-    const calc=bp=>{const dy=bp/10000, duration=-d*dy*100, convexity=.5*cv*dy*dy*100;return {duration,convexity,total:duration+convexity}};
+    const bond=selected();
+    let d=+$('simDur').value,cv=+$('simConv').value;
+    $('simDur').value=d;$('simConv').value=cv;
+    $('simDurV').textContent=d.toFixed(3);$('simConvV').textContent=cv.toFixed(3);
+    const shock=+$('simShock').value;$('simShockV').textContent=shock;
+    if(bond){
+      $('simBondMeta').innerHTML=`<span>${bond.code}</span><b>${(+bond.y).toFixed(3)}% YTM</b><span>${bond.besa?'BESA risk metrics · '+(bond.besaSettlement||'settlement pending'):'BESA risk metrics pending'}</span>${Number.isFinite(+bond.allin)?`<span>All-in ${(+bond.allin).toFixed(4)}</span>`:''}`;
+    }else $('simBondMeta').textContent='Live fixed-rate bond data unavailable. Select a bond after the market feed loads.';
+    const calc=bp=>{const dy=bp/10000,du=-d*dy*100,co=.5*cv*dy*dy*100;return{duration:du,convexity:co,total:du+co}};
     const z=calc(shock),price=100*(1+z.total/100),positive=z.total>=0;
     const signed=n=>`${n>0?'+':''}${n.toFixed(3)}%`;
+    const shockedYield=bond?+bond.y+shock/100:null;
     $('simResult').innerHTML=`
-      <div class="dur-head"><div><span class="dur-kicker">ESTIMATED PRICE CHANGE</span><strong class="${positive?'pos':'neg'}">${signed(z.total)}</strong><small>${positive?'Gain':'Loss'} on a parallel ${Math.abs(shock)}bp ${shock<0?'fall':'rise'} in yield</small></div>
+      <div class="dur-head"><div><span class="dur-kicker">ESTIMATED PRICE CHANGE</span><strong class="${positive?'pos':'neg'}">${signed(z.total)}</strong><small>${positive?'Gain':'Loss'} for a ${Math.abs(shock)}bp ${shock<0?'fall':'rise'} in yield${bond?' · '+bond.code:''}</small></div>
       <div class="dur-price"><span>R100 MARKET VALUE</span><b>R${price.toFixed(3)}</b><small>${positive?'up':'down'} R${Math.abs(z.total).toFixed(3)}</small></div></div>
-      <div class="dur-decomp"><div><span>Duration effect</span><b class="${z.duration<0?'neg':'pos'}">${signed(z.duration)}</b></div><div><span>Convexity adjustment</span><b class="pos">+${z.convexity.toFixed(3)}%</b></div><div><span>Net estimate</span><b class="${positive?'pos':'neg'}">${signed(z.total)}</b></div></div>`;
-    const shocks=[-100,-50,-25,0,25,50,100];
-    const max=Math.max(1,...shocks.map(bp=>Math.abs(calc(bp).total)));
+      <div class="dur-decomp"><div><span>Duration effect</span><b class="${z.duration<0?'neg':'pos'}">${signed(z.duration)}</b></div><div><span>Convexity adjustment</span><b class="pos">+${z.convexity.toFixed(3)}%</b></div><div><span>Net estimate</span><b class="${positive?'pos':'neg'}">${signed(z.total)}</b></div></div>
+      ${bond?`<div class="dur-yield-strip"><span>Observed YTM <b>${(+bond.y).toFixed(3)}%</b></span><span>Scenario YTM <b>${shockedYield.toFixed(3)}%</b></span><span>Shock <b>${shock>0?'+':''}${(shock/100).toFixed(2)}pp</b></span></div>`:''}`;
+    const shocks=[-100,-50,-25,0,25,50,100],max=Math.max(1,...shocks.map(bp=>Math.abs(calc(bp).total)));
     $('durationViz').innerHTML=`
-      <div class="dur-viz-title"><div><span class="dur-kicker">SCENARIO MAP</span><b>How the bond responds to a parallel yield move</b></div><span class="dur-axis-note">Estimated price change · %</span></div>
-      <div class="dur-zero"><span>Yields fall</span><span>0</span><span>Yields rise</span></div>
+      <div class="dur-viz-title"><div><span class="dur-kicker">PARALLEL-SHIFT SENSITIVITY</span><b>${bond?bond.code+' · ':''}Price response across yield scenarios</b></div><span class="dur-axis-note">Estimated price change · %</span></div>
+      <div class="dur-zero"><span>Yield falls · price rises</span><span>0%</span><span>Yield rises · price falls</span></div>
       <div class="dur-scenarios">${shocks.map(bp=>{const q=calc(bp),w=Math.abs(q.total)/max*100,sel=bp===shock;return `<div class="dur-row ${sel?'selected':''}"><span class="dur-shock">${bp>0?'+':''}${bp}bp</span><div class="dur-track"><div class="dur-mid"></div><div class="dur-bar ${q.total>=0?'gain':'loss'}" style="width:${w/2}%;${q.total<0?'right:50%;':'left:50%;'}"></div></div><b class="${q.total>=0?'pos':'neg'}">${signed(q.total)}</b></div>`}).join('')}</div>
-      <div class="dur-foot"><span>Illustrative duration + convexity approximation</span><span>Selected scenario highlighted</span></div>`;
+      <div class="dur-foot"><span>Duration + convexity estimate · parallel shift assumption</span><span>Selected shock highlighted</span></div>`;
   };
-  ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);update();
+  populate();
+  const initialBond=selected();if(initialBond){if(Number.isFinite(+initialBond.D))$('simDur').value=initialBond.D;if(Number.isFinite(+initialBond.C))$('simConv').value=initialBond.C;}
+  bondSelect.onchange=()=>{const b=selected();if(b){if(Number.isFinite(+b.D))$('simDur').value=b.D;if(Number.isFinite(+b.C))$('simConv').value=b.C;}update()};
+  ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);
+  update();
 }
 function renderHistory(){
   const dates=Object.keys(CLOSES).sort(),hist=dates.map(d=>({d,rows:parseCSV(CLOSES[d])}));
