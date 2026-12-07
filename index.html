@@ -136,6 +136,33 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:900px){.overview-hero{grid-template-columns:1fr}.learn-grid{grid-template-columns:1fr}.learn-card.wide{grid-column:auto}.section-head{align-items:start;flex-direction:column}.sim-grid{grid-template-columns:1fr}}
 
 @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.mast{grid-template-columns:1fr}h1{font-size:25px}}
+
+.duration-viz{margin-top:18px;padding:18px 20px;background:linear-gradient(135deg,#111b28,#172332);border:1px solid var(--rule2);border-radius:6px}
+.dur-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.dur-head>div:first-child{display:grid;gap:3px}
+.dur-kicker{font:600 10px var(--sans);letter-spacing:.15em;color:var(--mute)}
+.dur-head strong{font:500 34px var(--serif);letter-spacing:-.02em}
+.dur-head small,.dur-price small{font-size:12px;color:var(--text2)}
+.dur-price{text-align:right;display:grid;gap:2px}
+.dur-price span{font-size:10px;letter-spacing:.13em;color:var(--mute)}
+.dur-price b{font:500 23px var(--serif);color:var(--paper)}
+.dur-decomp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.dur-decomp div{display:grid;gap:3px}.dur-decomp span{font-size:12px;color:var(--text2)}.dur-decomp b{font:500 17px var(--sans)}
+.dur-viz-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}
+.dur-viz-title>div{display:grid;gap:3px}.dur-viz-title b{font:500 16px var(--serif);color:var(--paper)}
+.dur-axis-note,.dur-zero,.dur-foot{font-size:11px;color:var(--mute)}
+.dur-zero{display:grid;grid-template-columns:1fr 1fr 1fr;margin:0 90px 5px 58px}.dur-zero span:nth-child(2){text-align:center}.dur-zero span:last-child{text-align:right}
+.dur-scenarios{display:grid;gap:5px}
+.dur-row{display:grid;grid-template-columns:48px minmax(90px,1fr) 76px;align-items:center;gap:10px;padding:4px 7px;border-radius:4px}
+.dur-row.selected{background:rgba(227,176,98,.09);outline:1px solid rgba(227,176,98,.3)}
+.dur-shock{font-size:12px;color:var(--text2);text-align:right}
+.dur-row>b{text-align:right;font:500 13px var(--sans)}
+.dur-track{height:13px;position:relative;background:rgba(255,255,255,.035);border-radius:2px;overflow:hidden}
+.dur-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--text2);opacity:.65}
+.dur-bar{position:absolute;top:2px;height:9px;border-radius:2px;min-width:2px}
+.dur-bar.gain{background:var(--sea)}.dur-bar.loss{background:var(--up)}
+.dur-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:9px;border-top:1px solid var(--rule)}
+@media(max-width:620px){.dur-decomp{grid-template-columns:1fr}.dur-price{text-align:left}.dur-zero{margin-right:86px}.dur-viz-title{align-items:start;flex-direction:column}.dur-foot{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -365,7 +392,7 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
   <div class="card learn-sim">
     <div class="eyebrow">INTERACTIVE EXPLAINER</div><h3>Duration: what does a 25bp move mean?</h3>
     <div class="sim-grid"><div><label for="simDur">Modified duration <b id="simDurV">7.0</b></label><input id="simDur" type="range" min="0.5" max="25" step="0.5" value="7"></div><div><label for="simShock">Yield shock (bp) <b id="simShockV">25</b></label><input id="simShock" type="range" min="-200" max="200" step="5" value="25"></div><div><label for="simConv">Convexity <b id="simConvV">65</b></label><input id="simConv" type="range" min="0" max="500" step="5" value="65"></div></div>
-    <div class="sim-result" id="simResult"></div><div class="cv short"><canvas id="cDurationSim"></canvas></div>
+    <div class="sim-result" id="simResult"></div><div class="duration-viz" id="durationViz" aria-live="polite"></div>
     <p class="small-muted">Illustration per R100 market value. Uses a duration/convexity approximation; it is not a BESA revaluation.</p>
   </div>
 </section>
@@ -1112,12 +1139,20 @@ function renderLearn(){
   const update=()=>{
     const d=+$('simDur').value,shock=+$('simShock').value,cv=+$('simConv').value;
     $('simDurV').textContent=d.toFixed(1);$('simShockV').textContent=shock;$('simConvV').textContent=cv;
-    const dy=shock/10000,pct=-d*dy+0.5*cv*dy*dy;
-    $('simResult').innerHTML=`Estimated price impact: <span class="${pct>0?'pos':pct<0?'neg':'mut'}">${pct>=0?'+':''}${(pct*100).toFixed(3)}%</span> · ${pct>=0?'gain':'loss'} of ${(Math.abs(pct)*100).toFixed(3)}%`;
-    const steps=Array.from({length:33},(_,i)=>-200+i*12.5);
-    const impact=steps.map(bp=>{const x=bp/10000;return{x:bp,y:100*(-d*x+0.5*cv*x*x)}});
-    const current={x:shock,y:100*pct};
-    chart('cDurationSim',[line('Duration + convexity price impact',impact,C.jib,{pointRadius:0,borderWidth:2.5,tension:.28,fill:false}),dots('Selected shock', [current],C.ochre||C.nom,{pointRadius:6,pointHoverRadius:8})],{type:'line',xmin:-200,xmax:200,xt:'Yield shock (basis points)',yt:'Price change (%)',tip:c=>`${c.dataset.label}: ${Number(c.raw.y).toFixed(3)}%`});
+    const calc=bp=>{const dy=bp/10000, duration=-d*dy*100, convexity=.5*cv*dy*dy*100;return {duration,convexity,total:duration+convexity}};
+    const z=calc(shock),price=100*(1+z.total/100),positive=z.total>=0;
+    const signed=n=>`${n>0?'+':''}${n.toFixed(3)}%`;
+    $('simResult').innerHTML=`
+      <div class="dur-head"><div><span class="dur-kicker">ESTIMATED PRICE CHANGE</span><strong class="${positive?'pos':'neg'}">${signed(z.total)}</strong><small>${positive?'Gain':'Loss'} on a parallel ${Math.abs(shock)}bp ${shock<0?'fall':'rise'} in yield</small></div>
+      <div class="dur-price"><span>R100 MARKET VALUE</span><b>R${price.toFixed(3)}</b><small>${positive?'up':'down'} R${Math.abs(z.total).toFixed(3)}</small></div></div>
+      <div class="dur-decomp"><div><span>Duration effect</span><b class="${z.duration<0?'neg':'pos'}">${signed(z.duration)}</b></div><div><span>Convexity adjustment</span><b class="pos">+${z.convexity.toFixed(3)}%</b></div><div><span>Net estimate</span><b class="${positive?'pos':'neg'}">${signed(z.total)}</b></div></div>`;
+    const shocks=[-100,-50,-25,0,25,50,100];
+    const max=Math.max(1,...shocks.map(bp=>Math.abs(calc(bp).total)));
+    $('durationViz').innerHTML=`
+      <div class="dur-viz-title"><div><span class="dur-kicker">SCENARIO MAP</span><b>How the bond responds to a parallel yield move</b></div><span class="dur-axis-note">Estimated price change · %</span></div>
+      <div class="dur-zero"><span>Yields fall</span><span>0</span><span>Yields rise</span></div>
+      <div class="dur-scenarios">${shocks.map(bp=>{const q=calc(bp),w=Math.abs(q.total)/max*100,sel=bp===shock;return `<div class="dur-row ${sel?'selected':''}"><span class="dur-shock">${bp>0?'+':''}${bp}bp</span><div class="dur-track"><div class="dur-mid"></div><div class="dur-bar ${q.total>=0?'gain':'loss'}" style="width:${w/2}%;${q.total<0?'right:50%;':'left:50%;'}"></div></div><b class="${q.total>=0?'pos':'neg'}">${signed(q.total)}</b></div>`}).join('')}</div>
+      <div class="dur-foot"><span>Illustrative duration + convexity approximation</span><span>Selected scenario highlighted</span></div>`;
   };
   ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);update();
 }
