@@ -1352,20 +1352,53 @@ function renderLearn(){
   ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);
   update();
 }
-let historyCurveTimer=null,historyCurveIndex=0;
-function stopHistoryCurve(){if(historyCurveTimer){clearInterval(historyCurveTimer);historyCurveTimer=null}const b=$('historyCurvePlay');if(b)b.textContent='▶ Play'}
-function renderHistoryCurveFrame(index){
+let historyCurveTimer=null,historyCurveIndex=0,historyCurveRAF=null,historyCurveChart=null;
+function stopHistoryCurve(){
+  if(historyCurveTimer){clearInterval(historyCurveTimer);historyCurveTimer=null}
+  if(historyCurveRAF){cancelAnimationFrame(historyCurveRAF);historyCurveRAF=null}
+  const b=$('historyCurvePlay');if(b)b.textContent='▶ Play';
+}
+function historyCurvePoints(frame){
+  return frame.bonds.filter(b=>Number.isFinite(+b.x)&&Number.isFinite(+b.y)&&+b.x>0)
+    .map(b=>({x:+b.x,y:+b.y,lbl:b.code,code:b.code}));
+}
+function historyCurveBounds(){
+  const pts=curveFrames().flatMap(historyCurvePoints);
+  if(!pts.length)return{xmax:30,ymin:0,ymax:20};
+  const ys=pts.map(p=>p.y),lo=Math.min(...ys),hi=Math.max(...ys),pad=Math.max((hi-lo)*.12,.15);
+  return{xmax:Math.max(30,Math.ceil(Math.max(...pts.map(p=>p.x)))),ymin:Math.floor((lo-pad)*2)/2,ymax:Math.ceil((hi+pad)*2)/2};
+}
+function renderHistoryCurveFrame(index,animate=true){
   const frames=curveFrames(),slider=$('historyCurveIndex');if(!frames.length){$('historyCurveStatus').textContent='Daily curve history unavailable; month-end archive remains below.';return}
-  historyCurveIndex=Math.max(0,Math.min(frames.length-1,Number(index)||0));const frame=frames[historyCurveIndex],bonds=frame.bonds;
-  $('historyCurveDate').textContent=`${lDate(frame.date)} · observed daily close`;$('historyCurveCount').textContent=`${(historyCurveIndex+1).toLocaleString()} / ${frames.length.toLocaleString()}`;
-  $('historyCurveStatus').textContent=`${bonds.length} observed nominal bond marks · rbond.co.za · CC BY 4.0`;
+  historyCurveIndex=Math.max(0,Math.min(frames.length-1,Number(index)||0));
+  const frame=frames[historyCurveIndex],target=historyCurvePoints(frame);
+  $('historyCurveDate').textContent=`${lDate(frame.date)} · observed daily close`;
+  $('historyCurveCount').textContent=`${(historyCurveIndex+1).toLocaleString()} / ${frames.length.toLocaleString()}`;
+  $('historyCurveStatus').textContent=`${target.length} observed nominal bond marks · rbond.co.za · CC BY 4.0`;
   if(slider){slider.max=String(frames.length-1);slider.value=String(historyCurveIndex);slider.disabled=false}
-  chart('cHistoryCurvePlay',[line(`Nominal government curve · ${frame.date}`,bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.nom,{pointRadius:0,pointHoverRadius:6,tension:.12,fill:true,backgroundColor:'rgba(227,176,98,.07)',borderWidth:2.4}),dots('Observed bond marks',bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.paper,{pointRadius:3.5,pointHoverRadius:7})],{yt:'Yield %',xt:'Remaining maturity (years)',xmax:Math.max(30,Math.ceil(bonds.at(-1).x))});
+  const canvas=$('cHistoryCurvePlay');
+  if(!canvas||target.length<3){$('historyCurveStatus').textContent=`Daily data loaded, but only ${target.length} valid bond marks are available for this frame.`;return}
+  const bounds=historyCurveBounds();
+  if(!historyCurveChart){
+    const datasets=[line('Nominal government curve · '+frame.date,target,C.nom,{pointRadius:0,pointHoverRadius:6,tension:.28,fill:false,borderWidth:2.6}),dots('Observed bond marks',target,C.paper,{pointRadius:3.5,pointHoverRadius:7})];
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      try{chart('cHistoryCurvePlay',datasets,{yt:'Yield %',xt:'Remaining maturity (years)',xmax:bounds.xmax,y:{min:bounds.ymin,max:bounds.ymax}});historyCurveChart=CH.cHistoryCurvePlay;if(historyCurveChart){historyCurveChart.options.animation=false;historyCurveChart.resize();historyCurveChart.update('none')}}
+      catch(err){$('historyCurveStatus').textContent=`Daily history loaded, but the chart could not render: ${err.message}`;console.error('ZARSwap daily curve chart:',err)}
+    }));return;
+  }
+  const co=historyCurveChart,old=co.data.datasets[0].data||[],oldMap=new Map(old.map(p=>[p.code||p.lbl,p]));
+  const from=target.map(p=>{const q=oldMap.get(p.code);return q?{x:q.x,y:q.y}:p});
+  const duration=animate?Math.max(180,Math.min(650,(+($('historyCurveSpeed')?.value||1400))*.48)):0;
+  if(historyCurveRAF){cancelAnimationFrame(historyCurveRAF);historyCurveRAF=null}
+  const apply=t=>{const e=t*t*(3-2*t),data=target.map((p,i)=>({x:from[i].x+(p.x-from[i].x)*e,y:from[i].y+(p.y-from[i].y)*e,lbl:p.lbl,code:p.code}));co.data.datasets[0].label='Nominal government curve · '+frame.date;co.data.datasets[0].data=data;co.data.datasets[1].data=data;co.update('none')};
+  if(!duration){apply(1);return}
+  const began=performance.now(),tick=now=>{const t=Math.min(1,(now-began)/duration);apply(t);if(t<1)historyCurveRAF=requestAnimationFrame(tick);else historyCurveRAF=null};
+  historyCurveRAF=requestAnimationFrame(tick);
 }
 function initHistoryCurvePlayback(){
   const slider=$('historyCurveIndex'),btn=$('historyCurvePlay'),speed=$('historyCurveSpeed');if(!slider||slider.dataset.ready)return;slider.dataset.ready='1';
   slider.addEventListener('input',()=>{stopHistoryCurve();renderHistoryCurveFrame(+slider.value)});
-  btn.addEventListener('click',()=>{if(historyCurveTimer){stopHistoryCurve();return}const frames=curveFrames();if(frames.length<2)return;if(historyCurveIndex>=frames.length-1)historyCurveIndex=0;btn.textContent='Ⅱ Pause';historyCurveTimer=setInterval(()=>{if(historyCurveIndex>=frames.length-1){stopHistoryCurve();return}renderHistoryCurveFrame(historyCurveIndex+1)},+(speed.value||1400))});
+  btn.addEventListener('click',()=>{if(historyCurveTimer){stopHistoryCurve();return}const frames=curveFrames();if(frames.length<2)return;if(historyCurveIndex>=frames.length-1)historyCurveIndex=0;btn.textContent='Ⅱ Pause';historyCurveTimer=setInterval(()=>{if(historyCurveIndex>=frames.length-1){stopHistoryCurve();return}renderHistoryCurveFrame(historyCurveIndex+1,true)},+(speed.value||1400))});
   speed.addEventListener('change',()=>{if(historyCurveTimer){stopHistoryCurve();btn.click()}});
 }
 function renderHistory(){
