@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>zarswap: South African rates at month-end</title>
-<meta name="description" content="South African rates month-end toolbox: JSE MTM bonds, JIBAR and ZARONIA swap curves, basis, breakevens, policy path, relative value and risk.">
+<title>ZARSwap | South African Fixed-Income Intelligence</title>
+<meta name="description" content="South African fixed-income intelligence: daily government bond data, JIBAR and ZARONIA curves, BESA pricing, relative value, carry, roll and risk.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -84,6 +84,55 @@ td.k{color:var(--paper);font-weight:500}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 footer{color:var(--mute);font-size:13px;padding:20px 24px 28px;max-width:1680px;margin:0 auto;border-top:1px solid var(--rule)}
 code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
+
+
+.overview-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,.8fr);gap:24px;padding:25px 28px;margin:0 0 20px;border:1px solid var(--rule2);border-radius:7px;background:radial-gradient(ellipse at 85% 20%,rgba(122,174,224,.13),transparent 45%),linear-gradient(115deg,#172332,#101925);animation:rise .6s both}
+.overview-hero h2{font:500 27px/1.2 var(--serif);max-width:28ch;margin-bottom:9px}
+.overview-hero p{font:15px/1.55 var(--serif);color:var(--text2);max-width:65ch}
+.hero-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.hero-metrics{display:grid;align-content:center;gap:11px}
+.hero-metrics div{padding:9px 0;border-bottom:1px solid var(--rule)}
+.hero-metrics span{display:block;font-size:10px;letter-spacing:.14em;color:var(--mute)}
+.hero-metrics b{font:500 15px var(--serif);color:var(--paper)}
+
+.eyebrow{font:600 10px var(--sans);letter-spacing:.16em;color:var(--ochre);text-transform:uppercase;margin-bottom:7px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:4px 0 18px}
+.section-head h2{font:500 27px/1.15 var(--serif);margin-bottom:7px}
+.section-head p{color:var(--text2);font:15px/1.5 var(--serif);max-width:78ch}
+.live-status{font-size:12px;color:var(--text2);white-space:nowrap;border:1px solid var(--rule2);padding:7px 10px;border-radius:4px}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dn);margin-right:7px;box-shadow:0 0 0 0 rgba(127,203,155,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(127,203,155,0)}100%{box-shadow:0 0 0 0 rgba(127,203,155,0)}}
+.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.learn-card{background:linear-gradient(145deg,#172332,#121b27);border:1px solid var(--rule);border-radius:7px;padding:20px;min-width:0;animation:rise .55s both}
+.learn-card:nth-child(2){animation-delay:.05s}.learn-card:nth-child(3){animation-delay:.1s}.learn-card:nth-child(4){animation-delay:.15s}.learn-card:nth-child(5){animation-delay:.2s}.learn-card:nth-child(6){animation-delay:.25s}
+.learn-card.wide{grid-column:1/-1}
+.learn-card h3,.learn-sim h3{font:500 20px var(--serif);margin-bottom:9px}
+.learn-card p{color:var(--text2);font-size:14px;line-height:1.65;margin:7px 0}
+.learn-card p b{color:var(--paper)}
+.learn-foot{display:flex;justify-content:space-around;color:var(--mute);font-size:12px}
+.small-muted{font-size:12px!important;color:var(--mute)!important}
+.curve-lab{border:1px solid var(--rule2);background:linear-gradient(145deg,#172332,#121b27)}
+.curve-insight{padding:14px 16px;border-left:2px solid var(--ochre);background:rgba(227,176,98,.055);color:var(--text2);line-height:1.65;min-height:58px;transition:opacity .25s ease}
+.curve-insight b{color:var(--paper)}.feed-diagnostics{display:grid;gap:9px;color:var(--text2);font-size:13px}.feed-diagnostics .sig{align-items:flex-start}.feed-diagnostics code{word-break:break-word;color:var(--ochre)}
+@keyframes glowIn{0%{opacity:.45;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}.curve-lab .kpi{animation:glowIn .45s both}.card{transition:border-color .25s,transform .25s}.card:hover{border-color:var(--rule2)}
+
+.formula{padding:12px 14px;background:#101925;border-left:2px solid var(--ochre);font:15px ui-monospace,Menlo,monospace;color:var(--paper);margin:12px 0;overflow:auto}
+.mini-flow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 0}
+.mini-flow span{padding:8px;background:var(--panel2);border:1px solid var(--rule2);border-radius:4px;font-size:12px;text-align:center;flex:1}
+.mini-flow i{font-style:normal;color:var(--ochre)}
+.rv-key{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px;color:var(--text2);font-size:13px}
+.cheap-chip,.rich-chip{padding:4px 9px;border-radius:3px;font-size:12px}
+.cheap-chip{color:var(--dn);background:rgba(127,203,155,.1)}.rich-chip{color:var(--up);background:rgba(232,120,110,.1)}
+.learn-sim{margin-top:15px;padding:20px}
+.sim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:15px 0}
+.sim-grid label{display:flex;justify-content:space-between;color:var(--text2);font-size:13px;margin-bottom:9px}
+.sim-grid label b{color:var(--ochre)}
+.sim-grid input{width:100%;accent-color:var(--ochre)}
+.sim-result{font:500 24px var(--serif);color:var(--paper);padding:12px 0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tab.on .card{animation:rise .35s ease both}
+@media(max-width:900px){.overview-hero{grid-template-columns:1fr}.learn-grid{grid-template-columns:1fr}.learn-card.wide{grid-column:auto}.section-head{align-items:start;flex-direction:column}.sim-grid{grid-template-columns:1fr}}
+
 @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.mast{grid-template-columns:1fr}h1{font-size:25px}}
 </style>
 </head>
@@ -91,8 +140,8 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 <header>
   <div class="mast">
     <div>
-      <div class="brand">zarswap<span>South African rates, month-end</span></div>
-      <h1 id="h1">South African rates at the month-end close</h1>
+      <div class="brand">zarswap<span>South African fixed-income intelligence</span></div>
+      <h1 id="h1">South African rates, curves & relative value</h1>
       <p class="lede" id="lede"></p>
     </div>
     <div class="ctl">
@@ -109,6 +158,10 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 <main>
 <!-- OVERVIEW -->
 <section class="tab" id="t-overview">
+  <div class="overview-hero">
+    <div><div class="eyebrow">SOUTH AFRICAN FIXED-INCOME INTELLIGENCE</div><h2>Read the curve. Understand the basis. Find relative value.</h2><p>Daily market marks, JIBAR and ZARONIA curve analytics, BESA bond valuation and historical context — in one research workspace.</p><div class="hero-links"><button class="btn" onclick="S.tab='learn';location.hash='learn';showTab()">Explore the learning centre ↗</button><button class="btn" onclick="S.tab='live';location.hash='live';showTab()">Open live market ↗</button></div></div>
+    <div class="hero-metrics"><div><span>MARKET UNIVERSE</span><b>R-bonds · ILBs · FRNs</b></div><div><span>RATE BENCHMARKS</span><b>JIBAR · ZARONIA · OIS</b></div><div><span>VALUATION</span><b>BESA · DV01 · Carry · Roll</b></div></div>
+  </div>
   <div class="kpis" id="ovKpis"></div>
   <div class="grid g2">
     <div class="card"><h3>The curves at the close</h3><span class="sub2">Govt nominal yields with the fitted curve, against the JIBAR and ZARONIA par swap curves, all converted to NACS.</span><div class="cv tall"><canvas id="cOvCurve"></canvas></div></div>
@@ -133,7 +186,10 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
     <div class="card"><h3>JIBAR curve</h3><span class="sub2">Par swap, zero rate (NACQ) and the 3-month forward.</span><div class="cv"><canvas id="cJib"></canvas></div></div>
     <div class="card"><h3>ZARONIA OIS curve</h3><span class="sub2">Par OIS (annual), zero rate (NACC) and the 1-year forward.</span><div class="cv"><canvas id="cOis"></canvas></div></div>
     <div class="card"><h3>Bootstrapped JIBAR curve</h3><span class="sub2">Deposits, then FRAs, then quarterly swaps, on flat forwards.</span><div class="tw" id="tbJib"></div></div>
-    <div class="card"><h3>Bootstrapped OIS curve</h3><span class="sub2">Overnight, single-period OIS to one year, then annual OIS.</span><div class="tw" id="tbOis"></div></div>
+    <div class="card"><h3>Bootstrapped OIS curve</h3><span class="sub2">Overnight, single-period OIS to one year, then annual OIS. Embedded GEARS month-end OIS quotes; rbond/theYield feeds do not provide a full daily OIS term structure.</span><div class="tw" id="tbOis"></div></div>
+  </div>
+  <div class="card curve-lab" style="margin-top:14px"><div class="section-head"><div><div class="eyebrow">CURVE INTELLIGENCE</div><h2>Shape, slope & curvature</h2><p>Read the curve as a tradeable structure: steepness, belly richness and long-end direction. Playback morphs the archived month-end government curve.</p></div><div class="row"><select id="curvePlayDate" aria-label="Curve archive date"></select><button class="btn" id="curvePlayBtn">▶ Play curve history</button></div></div>
+    <div class="kpis" id="curveShapeKpis"></div><div class="cv tall"><canvas id="cCurveShape"></canvas></div><div class="curve-insight" id="curveShapeText" aria-live="polite"></div>
   </div>
 </section>
 
@@ -143,8 +199,8 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
     <div class="card"><h3>Nominal curve against the Svensson fit</h3><span class="sub2" id="nsParams"></span><div class="cv"><canvas id="cNS"></canvas></div></div>
     <div class="card"><h3>Rich and cheap to the curve</h3><span class="sub2">Yield minus the fitted curve in bp. Positive is cheap.</span><div class="cv"><canvas id="cResid"></canvas></div></div>
   </div>
-  <div class="card" style="margin-top:12px"><h3>Government nominal bonds</h3><span class="sub2">Par-equivalent risk, with three-month carry and roll against the funding rate chosen above.</span><div class="tw" id="tbBonds"></div>
-    <div class="note"><b>Mod dur / DV01</b> are par-equivalent (coupon set equal to yield) because the close file carries yields, not coupons. Within a few % of exact for SA nominals. <b>Carry</b> = (yield − funding) × 0.25 / mod dur, in yield bp. <b>Roll</b> = fitted-curve yield drop over 3M. <b>B/E</b> = bp the yield can rise before 3M carry+roll is lost. <b>ASW</b> = yield − JIBAR par swap at the same maturity, converted NACQ→NACS. <b>vs OIS</b> = yield − ZARONIA OIS par, annual→NACS.</div></div>
+  <div class="card" style="margin-top:12px"><h3>Government nominal bonds</h3><span class="sub2">BESA/GCH security-level risk where API terms are available; three-month carry and roll against the funding rate chosen above.</span><div class="tw" id="tbBonds"></div>
+    <div class="note"><b>Pricing hierarchy:</b> BESA/GCH API valuation (Actual/365, semi-annual, security-specific coupon, coupon dates, books-closed schedule and settlement) is authoritative when returned. The original par-equivalent duration fallback is clearly marked and must not be treated as exact. <b>Carry</b> = (yield − funding) × 0.25 / mod dur, in yield bp. <b>Roll</b> = fitted-curve yield drop over 3M. <b>B/E</b> = bp the yield can rise before 3M carry+roll is lost. <b>ASW</b> = yield − JIBAR par swap at the same maturity, converted NACQ→NACS. <b>vs OIS</b> = yield − ZARONIA OIS par, annual→NACS.</div></div>
   <div class="grid g2" style="margin-top:12px">
     <div class="card"><h3>Bond curve slopes and flies</h3><span class="sub2">In basis points.</span><div class="tw" id="tbBondSlopes"></div></div>
     <div class="card"><h3>Govt FRNs</h3><span class="sub2">JSE mark-to-market prices.</span><div class="tw" id="tbFRN"></div></div>
@@ -215,11 +271,12 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
       <div class="out" id="spOut"></div></div>
     <div class="card"><h3>Bond calculator</h3><span class="sub2">Semi-annual coupons, yield NACS.</span>
       <div class="frm"><label>Bond</label><select id="bcB"></select>
-      <label>Coupon %</label><input id="bcC" type="number" step="0.125" value="8.875">
+      <label>Settlement</label><input id="bcSettle" type="date">
       <label>Yield %</label><input id="bcY" type="number" step="0.005" value="8.55">
       <label>Nominal R m</label><input id="bcN" type="number" step="1" value="10"></div>
       <div class="out" id="bcOut"></div>
-      <div class="note">Clean-style price per 100 on a coupon-date grid back from maturity (no ex-coupon / books-closed adjustment). Enter the real coupon for exact risk.</div></div>
+      <div class="row" style="margin-top:10px"><a class="btn" id="bcExternal" href="https://rbond.co.za/" target="_blank" rel="noopener">Open rbond API response ↗</a><span class="mut" id="bcConnection" style="font-size:12px">Direct API connection</span></div>
+      <div class="note">Prices each selected fixed-rate R-bond or ILB through rbond's BESA/GCH pricing endpoint using its security-specific terms, settlement date and supplied yield. FRNs require a separate floating-rate cash-flow model. If your browser reports <b>NetworkError</b>, the browser cannot reach the API (commonly a CORS or hosting restriction); deploy the companion proxy Worker and set <code>window.ZARSWAP_RBOND_PROXY</code> to its URL.</div></div>
     <div class="card"><h3>Bond vs swap switch</h3><span class="sub2">Swap notional that matches the bond DV01.</span>
       <div class="frm"><label>Bond</label><select id="bsB"></select>
       <label>Bond nominal R m</label><input id="bsN" type="number" step="10" value="100"></div>
@@ -235,10 +292,10 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 <!-- DATA -->
 <section class="tab" id="t-data">
   <div class="grid g2">
-    <div class="card"><h3>Data checks</h3><span class="sub2">Run automatically on every close.</span><div id="dqList"></div></div>
+    <div class="card"><h3>Data checks</h3><span class="sub2">Run automatically on every close.</span><div id="dqList"></div><div id="sourceStatus"></div><div class="note" id="besaStatus">BESA pricing requests will run after the daily settlement date is loaded.</div></div>
     <div class="card"><h3>Monthly update</h3><span class="sub2">How a new month-end reaches this page.</span>
-      <div class="note" style="font-size:11.5px;color:var(--tx1)">
-      1. At month-end export the master close CSV (columns <code>date,section,group,code,maturity,years,measure,mtm,chg_bp,cmp_date,source</code>).<br>
+      <div class="note" style="font-size:11.5px;color:var(--text2)">
+      Daily data refreshes automatically from rbond.co.za and theYield while this page is open. Month-end archives remain embedded and downloadable.<br>1. At month-end export the master close CSV (columns <code>date,section,group,code,maturity,years,measure,mtm,chg_bp,cmp_date,source</code>).<br>
       2. In the repo run <code>python tools/add_close.py master_close_YYYY-MM-DD.csv</code>. The script validates the file, stores it in <code>data/closes/</code>, and embeds every close into this page.<br>
       3. Commit and push to <code>main</code>. GitHub Pages redeploys zarswap.co.za.<br><br>
       Once two or more month-ends are loaded, <b>Compare vs</b> offers the previous month-end, so every Δ on the site becomes month-on-month. With one close, Δ is the file's own <code>chg_bp</code> against <code>cmp_date</code>.</div>
@@ -247,8 +304,85 @@ code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
   </div>
   <div class="card" style="margin-top:12px"><h3>Raw close file</h3><div class="row" style="margin-top:6px"><input id="rawQ" placeholder="Filter rows" style="width:240px"></div><div class="tw" id="tbRaw"></div></div>
 </section>
+
+<!-- LIVE MARKET -->
+<section class="tab" id="t-live">
+  <div class="section-head"><div><div class="eyebrow">LIVE MARKET DATA</div><h2>Daily fixes & intraday levels</h2><p>Daily instrument marks from rbond.co.za; selected intraday dealer levels from theYield. Interpolated points are estimates, not observed quotes.</p><div class="row" style="margin-top:10px"><button class="btn" id="dlDaily">Download daily snapshot</button><button class="btn" id="dlIntraday">Download intraday snapshot</button></div></div><div class="live-status" id="liveStatus"><span class="pulse"></span> Connecting to market feeds…</div></div>
+  <div class="kpis" id="liveKpis"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Intraday nominal curve</h3><span class="sub2">theYield observed nodes with a piecewise-linear interpolated guide. Observed marks are shown as points; the line between them is indicative only.</span><div class="cv tall"><canvas id="cLiveCurve"></canvas></div><div class="note" id="liveTimestamp"></div></div>
+    <div class="card"><h3>Daily government curve</h3><span class="sub2">rbond daily yields and 1-day changes. This is the daily reference layer used for security marks.</span><div class="cv tall"><canvas id="cDailyCurve"></canvas></div><div class="note" id="dailyTimestamp"></div></div>
+    <div class="card"><h3>Intraday observed levels</h3><span class="sub2">Six actively supplied R-bond marks from theYield, including changes and maturity.</span><div class="tw" id="tbIntraday"></div></div>
+    <div class="card"><h3>Daily curve spreads</h3><span class="sub2">Key slope and spread measures from the rbond daily dataset.</span><div class="tw" id="tbLiveSpreads"></div></div>
+    <div class="card"><h3>Daily market breadth</h3><span class="sub2">Distribution of daily yield changes across the fixed nominal bond universe.</span><div class="cv"><canvas id="cDailyMoves"></canvas></div><div class="note">Positive yield change means the bond cheapened; negative means it rallied. Always check the observation date and source cadence.</div></div>
+    <div class="card"><h3>Feed diagnostics</h3><span class="sub2">Exact connection failures are shown here so an unavailable feed is distinguishable from an empty response or stale data.</span><div id="feedDiagnostics" class="feed-diagnostics">Waiting for first connection attempt…</div></div>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section class="tab" id="t-learn">
+  <div class="section-head"><div><div class="eyebrow">ZARSWAP LEARNING CENTRE</div><h2>Understand the South African rates market</h2><p>Practical explanations of the instruments, curves and valuation techniques used throughout this terminal.</p></div></div>
+  <div class="learn-grid">
+    <article class="learn-card wide">
+      <div class="eyebrow">01 / CURVE FOUNDATIONS</div><h3>What does a yield curve tell you?</h3>
+      <p>A yield curve plots the market yield against the time to maturity of debt instruments. Its level reflects the broad cost of funding; its slope and curvature show how rates differ across maturities. A steep curve can reflect expected future short-rate increases, term premium, supply or liquidity. An inversion is not a deterministic recession signal.</p>
+      <div class="cv tall"><canvas id="cLearnShapes"></canvas></div>
+      <div class="learn-foot"><span>Normal / upward sloping</span><span>Flat</span><span>Inverted</span></div>
+    </article>
+    <article class="learn-card">
+      <div class="eyebrow">02 / BENCHMARKS</div><h3>JIBAR versus ZARONIA</h3>
+      <p><b>JIBAR</b> is a forward-looking term bank reference rate. <b>ZARONIA</b> is an overnight risk-free benchmark, compounded in arrears over an interest period. The spread between corresponding JIBAR and OIS rates contains bank credit, liquidity, term and technical premia; it is not a pure credit spread.</p>
+      <div class="mini-flow"><span>Overnight ZARONIA</span><i>→</i><span>Compounded OIS</span><i>→</i><span>Discount factors</span></div>
+      <p class="small-muted">For the transition, document fallback language, observation shift/lookback, payment delay and compounding conventions for each instrument.</p>
+    </article>
+    <article class="learn-card">
+      <div class="eyebrow">03 / CURVE CONSTRUCTION</div><h3>How bootstrapping works</h3>
+      <p>Bootstrapping solves discount factors sequentially from market instruments. Short deposits anchor the front end; FRAs and swaps constrain later points. A zero curve is then derived from discount factors, and forwards are implied by ratios of discount factors.</p>
+      <div class="formula">DF(0,T) = exp(−z(T) × T)</div>
+      <div class="formula">f(T₁,T₂) = [ln DF(T₁) − ln DF(T₂)] / (T₂ − T₁)</div>
+      <p class="small-muted">Interpolation is part of the model, not a cosmetic choice. Log-linear discount-factor interpolation preserves positive discount factors; forward behaviour should be inspected for kinks.</p>
+    </article>
+    <article class="learn-card">
+      <div class="eyebrow">04 / SOUTH AFRICAN GOVERNMENT BONDS</div><h3>BESA / GCH bond pricing</h3>
+      <p>South African fixed-rate government bonds are quoted on yield but settle on price. The fixed-rate GCH/BESA formula is not a substitute for a floating-rate note cash-flow model; FRNs need their own reset, margin and index conventions. The JSE GCH/BESA convention calculates accrued interest on Actual/365, discounts semi-annual cash flows using the semi-annual yield factor, handles books-closed ex-coupon periods and rounds the clean price to five decimals before adding rounded accrued interest.</p>
+      <div class="formula">F = 1 / (1 + Y / 200)</div>
+      <p class="small-muted">Use the instrument's contractual coupon dates, books-closed dates, redemption amount and settlement date. A generic coupon-date grid is not a substitute for security-specific terms.</p>
+    </article>
+    <article class="learn-card">
+      <div class="eyebrow">05 / RELATIVE VALUE</div><h3>Rich, cheap and curve trades</h3>
+      <p>Yield minus fitted-curve yield is a simple residual: positive means cheap to the fitted curve, negative means rich. It is a screening statistic, not a trade recommendation. Confirm with liquidity, repo specialness, issue size, coupon, cash-flow profile, ASW/OIS spreads and historical percentiles.</p>
+      <div class="rv-key"><span class="cheap-chip">Cheap</span><span>Yield above fair-value curve</span><span class="rich-chip">Rich</span><span>Yield below fair-value curve</span></div>
+    </article>
+    <article class="learn-card">
+      <div class="eyebrow">06 / RETURN & RISK</div><h3>Carry, roll, duration and convexity</h3>
+      <p>Carry estimates income net of funding over a holding period. Roll-down estimates the price/yield benefit if the curve shape stays unchanged as the bond ages. DV01 estimates the first-order price change for a 1bp yield move; convexity captures the second-order effect.</p>
+      <div class="formula">ΔP ≈ −DV01 × Δy(bp) + ½ × Convexity × P × (Δy)²</div>
+      <p class="small-muted">For a portfolio, key-rate DV01 is more informative than a single parallel duration when the curve twists or butterflies move.</p>
+    </article>
+  </div>
+  <div class="card learn-sim">
+    <div class="eyebrow">INTERACTIVE EXPLAINER</div><h3>Duration: what does a 25bp move mean?</h3>
+    <div class="sim-grid"><div><label for="simDur">Modified duration <b id="simDurV">7.0</b></label><input id="simDur" type="range" min="0.5" max="25" step="0.5" value="7"></div><div><label for="simShock">Yield shock (bp) <b id="simShockV">25</b></label><input id="simShock" type="range" min="-200" max="200" step="5" value="25"></div><div><label for="simConv">Convexity <b id="simConvV">65</b></label><input id="simConv" type="range" min="0" max="500" step="5" value="65"></div></div>
+    <div class="sim-result" id="simResult"></div><div class="cv short"><canvas id="cDurationSim"></canvas></div>
+    <p class="small-muted">Illustration per R100 market value. Uses a duration/convexity approximation; it is not a BESA revaluation.</p>
+  </div>
+</section>
+
+<!-- MONTHLY RESEARCH -->
+<section class="tab" id="t-history">
+  <div class="section-head"><div><div class="eyebrow">MONTH-END RESEARCH</div><h2>Curve history & relative value</h2><p>Compare loaded month-end observations, inspect curve shape and monitor valuation residuals. The historical archive grows as new close files are added.</p></div><button class="btn" id="historyExport">Download history CSV</button></div>
+  <div class="kpis" id="historyKpis"></div>
+  <div class="grid g2">
+    <div class="card"><h3>Daily yield history</h3><span class="sub2">One-year daily observations for selected R-bonds from rbond.co.za. This is the high-frequency history layer.</span><div class="cv tall"><canvas id="cHistoryDaily"></canvas></div><div class="note" id="historyDailyStatus">Loading daily history…</div></div>
+    <div class="card"><h3>Nominal curve evolution</h3><span class="sub2">Selected benchmark bonds across the available embedded month-end closes.</span><div class="cv tall"><canvas id="cHistory"></canvas></div></div>
+    <div class="card"><h3>Curve slope evolution</h3><span class="sub2">R2030–R2040 and R2035–R2053 yield spreads, where observations exist.</span><div class="cv tall"><canvas id="cHistorySlope"></canvas></div></div>
+    <div class="card"><h3>Latest cross-sectional rich / cheap screen</h3><span class="sub2">Residual to the Svensson fitted nominal curve; BESA security risk is shown separately in Bond Value.</span><div class="cv"><canvas id="cHistoryRV"></canvas></div></div>
+    <div class="card"><h3>Monthly rates review</h3><span class="sub2">Automated descriptive commentary from the loaded month-end observations.</span><div id="monthlyReview"></div></div>
+  </div>
+</section>
+
 </main>
-<footer>Data are the JSE mark-to-market and JSE curve inputs from the month-end master close (GEARS). Every analytic on this page is computed in your browser from that file. Levels are indicative, not an offer to deal. The earlier JIBAR to ZARONIA desk is still at <a href="desk.html">desk.html</a>.</footer>
+<footer>Data: embedded JSE/GEARS month-end closes; daily bond and fixing data from <a href="https://rbond.co.za/" target="_blank" rel="noopener">rbond.co.za</a> (CC BY 4.0); selected intraday levels from <a href="https://theyield.co.za/" target="_blank" rel="noopener">theYield</a>. Security-level price and risk uses the rbond BESA/GCH pricing endpoint when available, with security-specific terms and settlement. Interpolated intraday levels are indicative estimates, not quotes or executable prices. All market levels are indicative, not an offer to deal. Methodology: <a href="https://www.jse.co.za/sites/default/files/jse_document_manager/RW/Internal/Instrument%20Pricing%20Specifications/BondPricingFormulaFinal.pdf" target="_blank" rel="noopener">JSE Bond Pricing Formula</a>.</footer>
 
 <script>
 /* ================= DATA (filled by tools/add_close.py) ================= */
@@ -372,16 +506,72 @@ function buildModel(rows,date,fundKey){
 
 /* ---------- state ---------- */
 const dates=Object.keys(CLOSES).sort();
-const S={close:dates[dates.length-1],cmp:'cmp',fund:'JIBAR 3M',tab:'overview',pos:{}};
+const S={close:dates[dates.length-1],cmp:'cmp',fund:'JIBAR 3M',tab:'overview',pos:{},userSelectedClose:false};
 try{S.pos=JSON.parse(localStorage.getItem('zarswap_pos')||'{}')}catch(e){}
 let M=null,P=null;
+const LIVE={daily:null,intraday:null,spreads:null,history:{},settlement:null,besa:{},errors:[]};
 function priorRows(rows){return rows.map(r=>({...r,mtm:r.mtm==null||r.measure==='price'?r.mtm:r.mtm-r.chg_bp/100,chg_bp:0}))}
+
+function overlayDaily(rows, payload){
+  const out=rows.map(r=>({...r}));
+  const data=payload?.data||payload?.rates||[];
+  const find=(sec,grp,code)=>out.find(r=>r.section===sec&&r.group===grp&&r.code===code);
+  const put=(sec,grp,code,mtm,measure='rate %',maturity='',years=null,change=null,source='rbond.co.za daily API')=>{
+    if(!Number.isFinite(+mtm))return;
+    let r=find(sec,grp,code);
+    if(!r){r={date:payload.date||S.close,section:sec,group:grp,code,maturity,years,measure,mtm:+mtm,chg_bp:0,cmp_date:payload.previous_date||'',source};out.push(r)}
+    else{r.mtm=+mtm;r.measure=measure;r.source=source;if(maturity)r.maturity=maturity;if(years!=null)r.years=+years;r.chg_bp=change!=null?+change*100:0}
+  };
+  for(const q of data){
+    const code=q.bond||q.code||q.display_name,typ=(q.bond_type||'').toLowerCase(),y=Number(q.yield_pct);
+    if(!Number.isFinite(y))continue;
+    const change=q.change_1d;
+    if(code==='REPO'||typ==='repo'&&code==='REPO')put('RATE','Policy','SARB POLICY',y,'rate %','',null,change);
+    else if(code==='ZARONIA')put('RATE','Fixing','ZARONIA',y,'rate %','',null,change);
+    else if(code==='JIBAR3M')put('RATE','Fixing','JIBAR 3M',y,'rate %','',null,change);
+    else if(typ==='fixed'){
+      put('BOND','Govt nominal',code,y,'yield %',q.maturity||'',q.years_to_maturity,change);
+      put('INPUT','BOND',code,y,'rate %',q.maturity||'',q.years_to_maturity,change);
+    }else if(typ==='ilb'){
+      put('BOND','Govt ILB',code,y,'real yield %',q.maturity||'',q.years_to_maturity,change);
+      put('INPUT','REAL',code,y,'rate %',q.maturity||'',q.years_to_maturity,change);
+    }else if(typ==='swap'){
+      const m=String(code).match(/SASW(\d+)/i);
+      if(m){
+        const n=+m[1];
+        put('SWAP','JIBAR swap par (quarterly)',`${n}y JIBAR`,y,'rate %','',q.years_to_maturity,change);
+        if(n>1)put('INPUT','SWAP',`${n}Y`,y,'rate %','',q.years_to_maturity,change);
+      }
+    }else if(typ==='fra'){
+      const m=String(code).match(/FRA(\d+X\d+)/i);
+      if(m)put('INPUT','SWAP',m[1],y,'rate %','',q.years_to_maturity,change);
+    }else if(typ==='tbill'){
+      const days=Math.round((+q.years_to_maturity||0)*365);
+      if(days>0)put('INPUT','BOND',`TB${days}D`,y,'rate %','',q.years_to_maturity,change);
+    }else if(typ==='frn'&&Number.isFinite(+q.price)){
+      const r=out.find(x=>x.section==='BOND'&&/FRN/.test(x.group)&&x.code===code);
+      if(r){r.mtm=+q.price;r.measure='price';r.source='rbond.co.za daily API';}
+    }
+  }
+  return out;
+}
 function rebuild(){
-  const rows=parseCSV(CLOSES[S.close]);
-  M=buildModel(rows,S.close,S.fund);
-  if(S.cmp==='cmp'){const d=rows[0]?.cmp_date;P=buildModel(priorRows(rows),d||'prior',S.fund);P.label=sDate(d);P.long=`the ${lDate(d)} close, using the file's change column`}
-  else{P=buildModel(parseCSV(CLOSES[S.cmp]),S.cmp,S.fund);P.label=sDate(S.cmp);P.long=`the ${lDate(S.cmp)} month-end close`}
+  let rows,modelDate;
+  if(S.close==='live'&&LIVE.daily){
+    rows=overlayDaily(parseCSV(CLOSES[dates.at(-1)]),LIVE.daily);
+    modelDate=LIVE.daily.date||dates.at(-1);
+    M=buildModel(rows,modelDate,S.fund);M.live=true;M.liveSettlement=LIVE.daily.settlement_date;
+    P=buildModel(priorRows(rows),LIVE.daily.previous_date||'previous day',S.fund);
+    P.label=LIVE.daily.previous_date||'previous day';
+    P.long='previous daily observation where supplied by rbond.co.za; month-end comparison elsewhere';
+  }else{
+    rows=parseCSV(CLOSES[S.close]);modelDate=S.close;
+    M=buildModel(rows,modelDate,S.fund);
+    if(S.cmp==='cmp'){const d=rows[0]?.cmp_date;P=buildModel(priorRows(rows),d||'prior',S.fund);P.label=sDate(d);P.long=`the ${lDate(d)} close, using the file's change column`}
+    else{P=buildModel(parseCSV(CLOSES[S.cmp]),S.cmp,S.fund);P.label=sDate(S.cmp);P.long=`the ${lDate(S.cmp)} month-end close`}
+  }
   renderAll();
+  if(LIVE.daily)refreshBesa();
 }
 
 /* ---------- formatting ---------- */
@@ -423,10 +613,10 @@ function chart(id,datasets,o={}){
   if(CH[id])CH[id].destroy();const el=$(id);if(!el)return;
   const bar=o.type==='bar',xmin=o.xmin??0,xmax=o.xmax??XMAX;let scales;
   if(bar)scales={x:{grid:{display:false}},y:{grid:{color:GRID},title:{display:!!o.yt,text:o.yt},...yRange(datasets,'y',-1e9,1e9,true),...(o.y||{})}};
-  else{scales={x:{type:'linear',min:xmin,max:xmax,title:{display:true,text:o.xt||'Term in years'},grid:{color:GRID}},
+  else{scales={x:o.categoryX?{type:'category',title:{display:!!o.xt,text:o.xt||''},grid:{color:GRID}}:{type:'linear',min:xmin,max:xmax,title:{display:true,text:o.xt||'Term in years'},grid:{color:GRID}},
       y:{title:{display:!!o.yt,text:o.yt},grid:{color:GRID},...yRange(datasets,'y',xmin,xmax,false),...(o.y||{})}};
     if(datasets.some(d=>d.yAxisID==='y2'))scales.y2={position:'right',title:{display:!!o.y2t,text:o.y2t},grid:{display:false},...yRange(datasets,'y2',xmin,xmax,false)}}
-  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,
+  CH[id]=new Chart(el,{type:o.type||'scatter',data:{labels:o.labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:850,easing:'easeOutQuart'},
     interaction:{mode:'nearest',intersect:false},
     plugins:{legend:{position:'bottom',align:'start',labels:{boxWidth:14,boxHeight:3,padding:14,color:'#A9B1BC'}},
       tooltip:{backgroundColor:'#1B2635',borderColor:'#33415A',borderWidth:1,titleColor:'#E8E3D8',bodyColor:'#E8E3D8',padding:9,
@@ -439,14 +629,14 @@ const grid=(a,b,n=120)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
 const capT=T=>T<=XMAX;
 
 /* ================= RENDER ================= */
-const TABS=[['overview','Overview'],['mm','Money market'],['curves','Curves'],['bonds','Bond value'],['swaps','Swaps and basis'],['infl','Inflation'],['policy','Policy path'],['risk','Risk'],['tools','Tools'],['data','Data']];
+const TABS=[['overview','Overview'],['live','Live market'],['mm','Money market'],['curves','Curves'],['bonds','Bond value'],['swaps','Swaps and basis'],['infl','Inflation'],['policy','Policy path'],['risk','Risk'],['tools','Tools'],['history','History & RV'],['learn','Learn'],['data','Data & methodology']];
 function renderNav(){ $('nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('');
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;location.hash=S.tab;showTab()}) }
 function showTab(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+S.tab));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));(R[S.tab]||(()=>{}))()}
 function renderAll(){
   $('bAsOf').textContent=`Changes are measured against ${P.long}.`;
-  $('h1').textContent=`South African rates at the ${lDate(M.date)} close`;
+  $('h1').textContent=M.live?`South African rates · daily data ${M.date}`:`South African rates at the ${lDate(M.date)} close`;
   {const b=M.bondBy['R2035'],pb=P.bondBy['R2035'],t=M.sw(10),pt=P.sw(10);const mv=x=>Math.abs(x)<0.05?'unchanged':`${x>0?'up':'down'} ${f(Math.abs(x),1)} bp`;
    const pr=(M.policy[12].repo-M.repo)*BP;
    $('lede').innerHTML=`Repo is <b>${f(M.repo,2)}%</b>, ZARONIA fixed at <b>${f(M.zar,3)}%</b> and 3-month JIBAR at <b>${f(M.j3,3)}%</b>. The 10-year JIBAR swap closed at <b>${f(t.jib,3)}%</b>, ${mv((t.jib-pt.jib)*BP)}, and R2035 at <b>${f(b.y,3)}%</b>, ${mv((b.y-pb.y)*BP)}, since ${P.label}. OIS prices ${f(Math.abs(pr),0)} bp of ${pr>0?'hikes':'cuts'} over the next year.`}
@@ -459,6 +649,9 @@ function renderAll(){
   showTab();
 }
 const R={};
+R.live=()=>{renderLive();};
+R.learn=()=>renderLearn();
+R.history=()=>renderHistory();
 
 /* ---- overview ---- */
 R.overview=()=>{
@@ -545,8 +738,25 @@ R.curves=()=>{
     {k:'df',h:'DF',v:r=>M.J.df(r.T),f:r=>f(M.J.df(r.T),6)},{k:'z',h:'Zero NACQ %',v:r=>M.J.zero(r.T),f:r=>f(fromCC.NACQ(M.J.zero(r.T))*100,3)},{k:'err',h:'Reprice bp',f:r=>f(r.err,3)}],M.jibInputs);
   const po=code=>P.oisInputs.find(x=>x.code===code);
   table($('tbOis'),[{k:'code',h:'Input'},{k:'ten',h:'Term (y)',f:r=>f(r.ten,3)},{k:'r',h:'Quote %',f:r=>f(r.r*100,3)},{k:'d',h:'Δ bp',v:r=>(r.r-(po(r.code)?.r??r.r))*1e4,f:r=>dspan((r.r-(po(r.code)?.r??r.r))*1e4)},
-    {k:'df',h:'DF',v:r=>M.O.df(r.ten),f:r=>f(M.O.df(r.ten),6)},{k:'z',h:'Zero NACC %',v:r=>M.O.zero(r.ten),f:r=>f(M.O.zero(r.ten)*100,3)},{k:'err',h:'Reprice bp',f:r=>f(r.err,3)}],M.oisInputs);
+    {k:'df',h:'DF',v:r=>M.O.df(r.ten),f:r=>f(M.O.df(r.ten),6)},{k:'z',h:'Zero NACC %',v:r=>f(M.O.zero(r.ten)*100,3)},{k:'err',h:'Reprice bp',f:r=>f(r.err,3)}],M.oisInputs);
+  renderCurveShape();
 };
+let curveTimer=null;
+function renderCurveShape(dateOverride){
+  const dates=Object.keys(CLOSES).sort();const chosen=dateOverride||$('curvePlayDate')?.value||dates.at(-1);
+  const rows=parseCSV(CLOSES[chosen]||CLOSES[M.date]);const bonds=rows.filter(r=>r.section==='BOND'&&r.group==='Govt nominal'&&Number(r.years)>0).map(r=>({code:r.code,x:+r.years,y:+r.mtm})).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)).sort((a,b)=>a.x-b.x);
+  const at=t=>{if(t<=bonds[0]?.x)return bonds[0]?.y;for(let i=1;i<bonds.length;i++)if(t<=bonds[i].x){const a=bonds[i-1],b=bonds[i],w=(t-a.x)/(b.x-a.x);return a.y+(b.y-a.y)*w}return bonds.at(-1)?.y};
+  const slope=(a,b)=>(at(b)-at(a))*100;
+  const s2=slope(2,10),s5=slope(5,10),s10=slope(10,20),fly=(2*at(10)-at(5)-at(20))*100;
+  const k=[['2s10s slope',`${s2.toFixed(1)} bp`],['5s10s slope',`${s5.toFixed(1)} bp`],['10s20s slope',`${s10.toFixed(1)} bp`],['5s10s20s butterfly',`${fly.toFixed(1)} bp`],['Curve regime',s2>50?'Steep':s2<0?'Inverted':'Moderately upward']];
+  $('curveShapeKpis').innerHTML=k.map(([l,v],i)=>`<div class="kpi" style="animation-delay:${i*.06}s"><div class="l">${l}</div><div class="v" style="font-size:19px">${v}</div></div>`).join('');
+  chart('cCurveShape',[line(`Nominal curve · ${chosen}`,bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.nom,{pointRadius:3,tension:.2,fill:true,backgroundColor:'rgba(227,176,98,.07)'}),dots('Observed bond marks',bonds.map(b=>({x:b.x,y:b.y,lbl:b.code})),C.paper,{pointRadius:4})],{yt:'Yield %',xt:'Years to maturity'});
+  const regime=s2<0?'inverted at the front end':s2<35?'gently upward':'steeply upward';const flyText=fly>8?'belly is cheap versus the wings':fly< -8?'belly is rich versus the wings':'belly is broadly aligned with the wings';
+  $('curveShapeText').innerHTML=`<b>${chosen} curve read:</b> The nominal government curve is ${regime}. The 2s10s slope is <b>${s2.toFixed(1)}bp</b>, while the 10s20s long-end slope is <b>${s10.toFixed(1)}bp</b>. The 5s10s20s butterfly is <b>${fly.toFixed(1)}bp</b>; on this sign convention the ${flyText}. Compare this with swap and OIS slopes before treating a bond-curve move as a macro signal. This is a descriptive shape read, not a trade recommendation.`;
+  if($('curvePlayDate'))$('curvePlayDate').value=chosen;
+  if(!$('curvePlayDate').dataset.ready){$('curvePlayDate').innerHTML=dates.map(d=>`<option value="${d}">${d}</option>`).join('');$('curvePlayDate').value=chosen;$('curvePlayDate').dataset.ready='1';$('curvePlayDate').onchange=()=>{if(curveTimer){clearInterval(curveTimer);curveTimer=null;$('curvePlayBtn').textContent='▶ Play curve history'}renderCurveShape($('curvePlayDate').value)};$('curvePlayBtn').onclick=()=>{if(curveTimer){clearInterval(curveTimer);curveTimer=null;$('curvePlayBtn').textContent='▶ Play curve history';return}let i=Math.max(0,dates.indexOf($('curvePlayDate').value));$('curvePlayBtn').textContent='Ⅱ Pause playback';curveTimer=setInterval(()=>{i=(i+1)%dates.length;renderCurveShape(dates[i])},1350)};}
+}
+
 
 /* ---- bonds ---- */
 R.bonds=()=>{
@@ -560,7 +770,7 @@ R.bonds=()=>{
   const pb=c=>P.bondBy[c];
   const cols=[{k:'code',h:'Bond',f:r=>r.code+(r.dupe?' <span class="mut">dup</span>':'')},{k:'mat',h:'Maturity'},{k:'T',h:'Yrs',f:r=>f(r.T,2)},{k:'y',h:'Yield %',f:r=>f(r.y,3)},
     {k:'dy',h:'Δ bp',v:r=>(r.y-(pb(r.code)?.y??r.y))*BP,f:r=>dspan((r.y-(pb(r.code)?.y??r.y))*BP)},
-    {k:'D',h:'Mod dur',f:r=>f(r.D,2)},{k:'C',h:'Cvx',f:r=>f(r.C,1)},{k:'dv01',h:'DV01/R1m',f:r=>'R'+f(r.dv01,0)},
+    {k:'cleanPrice',h:'Clean',f:r=>r.besa?f(r.cleanPrice,5):'<span class="mut">not BESA</span>'},{k:'accrued',h:'Accrued',f:r=>r.besa?f(r.accrued,5):'—'},{k:'allin',h:'All-in',f:r=>r.besa?f(r.allin,5):'—'},{k:'D',h:'Mod dur',f:r=>`${f(r.D,2)}${r.besa?'':'*'}`},{k:'C',h:'Cvx',f:r=>`${f(r.C,1)}${r.besa?'':'*'}`},{k:'dv01',h:'DV01/R1m',f:r=>'R'+f(r.dv01,0)},{k:'besa',h:'Pricing',f:r=>r.besa?'<span class="pill ok">BESA</span>':'<span class="pill warn">Fallback</span>'},
     {k:'resid',h:'vs fit bp',f:r=>r.T<0.5?'<span class="mut">n/f</span>':`<span class="${r.resid>0?'cheap':'rich'}">${fb(r.resid)}</span>`,tip:'+ cheap; n/f = not in fit'},
     {k:'asw',h:'ASW bp',f:r=>fb(r.asw)},{k:'dasw',h:'Δ ASW',v:r=>r.asw-(pb(r.code)?.asw??r.asw),f:r=>dspan(r.asw-(pb(r.code)?.asw??r.asw))},
     {k:'aso',h:'vs OIS bp',f:r=>fb(r.aso)},{k:'carry',h:'Carry bp',f:r=>fb(r.carry)},{k:'roll',h:'Roll bp',f:r=>fb(r.roll)},{k:'cr',h:'C+R bp',v:r=>r.cr??-1e9,f:r=>r.cr==null?'<span class="mut">—</span>':sgn(r.cr)},
@@ -605,7 +815,10 @@ R.infl=()=>{
   const p=c=>P.ilbBy[c];
   table($('tbILB'),[{k:'code',h:'ILB'},{k:'mat',h:'Maturity'},{k:'T',h:'Yrs',f:r=>f(r.T,2)},{k:'r',h:'Real %',f:r=>f(r.r,3)},{k:'dr',h:'Δ bp',v:r=>(r.r-p(r.code).r)*BP,f:r=>dspan((r.r-p(r.code).r)*BP)},
     {k:'n',h:'Nominal fit %',f:r=>f(r.n,3)+(r.ext?' <span class="pill warn" title="beyond longest nominal; fit held flat">ext</span>':'')},{k:'bei',h:'BEI %',f:r=>f(r.bei,3)},{k:'db',h:'Δ BEI bp',v:r=>(r.bei-p(r.code).bei)*BP,f:r=>dspan((r.bei-p(r.code).bei)*BP)},
-    {k:'gap',h:'BEI − 3% bp',v:r=>(r.bei-3)*BP,f:r=>fb((r.bei-3)*BP,0)},{k:'rd',h:'Real dur',v:r=>bondRisk(r.T,r.r/100).D,f:r=>f(bondRisk(r.T,r.r/100).D,2)}],M.ilb,{sort:'T'});
+    {k:'gap',h:'BEI − 3% bp',v:r=>(r.bei-3)*BP,f:r=>fb((r.bei-3)*BP,0)},
+    {k:'cleanPrice',h:'BESA clean',f:r=>r.besa?f(r.cleanPrice,5):'—'},{k:'accrued',h:'Accrued',f:r=>r.besa?f(r.accrued,5):'—'},
+    {k:'allin',h:'BESA all-in',f:r=>r.besa?f(r.allin,5):'—'},{k:'D',h:'Mod dur',f:r=>r.besa?f(r.D,3):'<span class="mut">pending</span>'},
+    {k:'dv01',h:'DV01/R1m',f:r=>r.besa?'R'+f(r.dv01,0):'—'},{k:'besa',h:'Pricing',f:r=>r.besa?'<span class="pill ok">BESA</span>':'<span class="pill warn">Pending</span>'}],M.ilb,{sort:'T'});
 };
 
 /* ---- policy ---- */
@@ -668,7 +881,10 @@ function riskCalc(ins){
 R.tools=()=>{
   const nb=M.bonds.filter(b=>!b.dupe);
   const opts=nb.map(b=>`<option value="${b.code}">${b.code}, ${f(b.y,3)}%</option>`).join('');
-  ['bcB','bsB','ctA','ctB'].forEach(id=>{const v=$(id).value;$(id).innerHTML=opts;if(v&&M.bondBy[v])$(id).value=v});
+  const priceOpts=[...nb.map(b=>({code:b.code,y:b.y})),...M.ilb.map(b=>({code:b.code,y:b.r}))].map(b=>`<option value="${b.code}">${b.code}, ${f(b.y,3)}%</option>`).join('');
+  const priceValue=$('bcB').value;
+  $('bcB').innerHTML=priceOpts;if(priceValue&&([...nb,...M.ilb].some(b=>b.code===priceValue)))$('bcB').value=priceValue;
+  ['bsB','ctA','ctB'].forEach(id=>{const v=$(id).value;$(id).innerHTML=opts;if(v&&M.bondBy[v])$(id).value=v});
   if(!$('bcB').dataset.init){$('bcB').value='R2035';$('bsB').value='R2035';$('ctA').value='R2030';$('ctB').value='R2040';$('bcB').dataset.init=1;$('bcY').value=M.bondBy['R2035']?.y}
   tools();
 };
@@ -686,9 +902,23 @@ function tools(){
   const sT=+$('spT').value,sN=+$('spN').value*1e6,sK=+$('spK').value/100,sd=+$('spD').value;
   if(sT>0){const an=jibAnnuity(M.J,sT),par=jibPar(M.J,sT),npv=sd*sN*(sK-par)*an;
     $('spOut').innerHTML=`<div><span>Par %</span><b>${f(par*100,4)}</b></div><div><span>NPV</span><b>${fRs(npv)}</b></div><div><span>DV01</span><b>${fR(sN*an*1e-4)}</b></div><div><span>Annuity</span><b>${f(an,4)}</b></div><div><span>Off-mkt bp</span><b>${fb((sK-par)*1e4)}</b></div><div><span>OIS par %</span><b>${f(oisPar(M.O,sT)*100,4)}</b></div>`}
-  /* bond calc */
-  const bb=M.bondBy[$('bcB').value];if(bb){const c=+$('bcC').value/100,y=+$('bcY').value/100,N=+$('bcN').value*1e6;const rk=bondRisk(bb.T,y,c);
-    $('bcOut').innerHTML=`<div><span>Yrs</span><b>${f(bb.T,3)}</b></div><div><span>Price /100</span><b>${f(rk.P,4)}</b></div><div><span>Mod dur</span><b>${f(rk.D,3)}</b></div><div><span>Convexity</span><b>${f(rk.C,2)}</b></div><div><span>DV01 position</span><b>${fR(rk.dv01*N/1e6)}</b></div><div><span>Consideration</span><b>${fR(rk.P/100*N)}</b></div><div><span>vs MTM bp</span><b>${fb((y*100-bb.y)*BP)}</b></div>`}
+  /* BESA/GCH bond calculator — security-specific API terms and settlement */
+  const bb=M.bondBy[$('bcB').value]||M.ilbBy[$('bcB').value],bcSettle=$('bcSettle')?.value||M.liveSettlement||'';
+  const ext=$('bcExternal');if(ext&&bb&&bcSettle)ext.href=`${RBOND_API}/bonds/price/${encodeURIComponent(bb.code)}?settle=${encodeURIComponent(bcSettle)}&yield=${encodeURIComponent(+$('bcY').value)}`;
+  const conn=$('bcConnection');if(conn)conn.textContent=RBOND_PROXY?'Using configured rbond proxy':'Direct API · proxy not configured';
+  if(bb&&bcSettle){
+    const y=+$('bcY').value,N=+$('bcN').value*1e6,key=`${bb.code}|${bcSettle}|${y}|${N}`;
+    if(key!==window.__zarswapBondCalcKey){
+      window.__zarswapBondCalcKey=key;
+      $('bcOut').innerHTML='<div><span>Pricing</span><b>Requesting BESA/GCH…</b></div>';
+      getJSON(`${RBOND_API}/bonds/price/${encodeURIComponent(bb.code)}?settle=${encodeURIComponent(bcSettle)}&yield=${encodeURIComponent(y)}`)
+        .then(raw=>{if(window.__zarswapBondCalcKey!==key)return;const z=parseBesaResult(raw);
+          if(z.allin==null||z.dur==null){$('bcOut').innerHTML='<div><span>Pricing</span><b>Unrecognised BESA response</b></div>';return}
+          const dv=z.dv1m!=null?z.dv1m:(z.dv100!=null?z.dv100*10000:z.allin*z.dur);
+          $('bcOut').innerHTML=`<div><span>Clean price /100</span><b>${f(z.clean,5)}</b></div><div><span>Accrued /100</span><b>${f(z.accrued,5)}</b></div><div><span>All-in /100</span><b>${f(z.allin,5)}</b></div><div><span>Mod duration</span><b>${f(z.dur,3)}</b></div><div><span>Convexity</span><b>${f(z.convex,2)}</b></div><div><span>DV01 position</span><b>${fR(dv*N/1e6)}</b></div><div><span>All-in consideration</span><b>${fR(z.allin/100*N)}</b></div><div><span>Settlement</span><b>${bcSettle}</b></div>`})
+        .catch(e=>{if(window.__zarswapBondCalcKey===key)$('bcOut').innerHTML=`<div><span>BESA API</span><b>Connection failed: ${e.message}</b></div><div><span>Pricing status</span><b>Not calculated — no fallback price presented as BESA</b></div>`;const c=$('bcConnection');if(c)c.textContent=RBOND_PROXY?'Using configured proxy':'Proxy not configured'});
+    }
+  }else if(bb)$('bcOut').innerHTML='<div><span>Settlement</span><b>Choose a settlement date to run BESA pricing</b></div>';
   /* bond vs swap */
   const bs=M.bondBy[$('bsB').value];if(bs){const N=+$('bsN').value;const sT=bs.T;const an=jibAnnuity(M.J,sT);const swN=N*bs.dv01/(an*1e6*1e-4);
     $('bsOut').innerHTML=`<div><span>Bond DV01</span><b>${fR(N*bs.dv01)}</b></div><div><span>Pay JIBAR ${f(sT,1)}y</span><b>R${f(swN,1)}m</b></div><div><span>Hedge ratio</span><b>${f(swN/N,3)}</b></div><div><span>ASW level</span><b>${fb(bs.asw)}bp</b></div><div><span>Δ ASW</span><b>${fb(bs.asw-(P.bondBy[bs.code]?.asw??bs.asw))}bp</b></div><div><span>3M C+R</span><b>${fR(bs.cr_rand*N)}</b></div>`}
@@ -724,32 +954,241 @@ R.data=()=>{
   $('dqStats').innerHTML=[['Closes loaded',dates.length],['First close',dates[0]],['Latest close',dates.at(-1)],['Rate rows',cnt('RATE')],['Curve inputs',cnt('INPUT')],['Swap rows',cnt('SWAP')],['Bond rows',cnt('BOND')]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
   const q=($('rawQ').value||'').toLowerCase();
   table($('tbRaw'),['section','group','code','maturity','years','measure','mtm','chg_bp','cmp_date','source'].map(k=>({k,h:k,f:r=>r[k]??''})),rows.filter(r=>!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  renderDataSources();
 };
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+
+/* ---------- live data and BESA security valuation ---------- */
+const RBOND_API='https://rbond.co.za/api/v1';
+// Cloudflare Worker proxy for rbond API requests.
+window.ZARSWAP_RBOND_PROXY='https://zarswap-api.gfordred.workers.dev';
+const RBOND_PROXY=(window.ZARSWAP_RBOND_PROXY||'').replace(/\/$/,'');
+function rbondUrl(url){return RBOND_PROXY&&url.startsWith(RBOND_API)?RBOND_PROXY+url.slice('https://rbond.co.za'.length):url;}
+const THEYIELD_API='https://api.theyield.co.za/rates';
+const numFirst=(o,keys)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&Number.isFinite(Number(v)))return Number(v)}return null};
+async function getJSON(url,timeout=12000){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),timeout);
+  try{const requestUrl=url.startsWith(RBOND_API)?rbondUrl(url):url;
+    const r=await fetch(requestUrl,{cache:'no-store',signal:ctl.signal,headers:{'Accept':'application/json'}});if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.json()}
+  finally{clearTimeout(tm)}
+}
+function interpLinear(nodes,x){
+  const a=nodes.filter(n=>Number.isFinite(n.x)&&Number.isFinite(n.y)).sort((p,q)=>p.x-q.x);
+  if(!a.length||x<a[0].x||x>a[a.length-1].x)return null;
+  for(let i=1;i<a.length;i++)if(x<=a[i].x){const p=a[i-1],q=a[i],w=(x-p.x)/(q.x-p.x);return p.y+(q.y-p.y)*w}
+  return a.at(-1).y;
+}
+function liveStatus(){
+  const el=$('liveStatus');if(!el)return;
+  const ok=!!LIVE.daily||!!LIVE.intraday;
+  const ts=LIVE.intraday?.timestamp;
+  let ageText='';
+  if(ts){const t=new Date(String(ts).replace(' ','T')+'Z'),mins=(Date.now()-t.getTime())/60000;if(Number.isFinite(mins))ageText=mins>90?` · intraday stale ${Math.round(mins)}m`:` · intraday age ${Math.max(0,Math.round(mins))}m`}
+  el.innerHTML=`<span class="pulse" style="background:${ok?'var(--dn)':'var(--up)'}"></span>${LIVE.daily?'Daily feed connected':'Daily feed unavailable'} · ${LIVE.intraday?'Intraday connected':'Intraday unavailable'}${ageText}`;
+}
+function renderLive(){
+  const diag=$('feedDiagnostics');if(diag)diag.innerHTML=[['rbond daily',LIVE.daily?'Connected':(LIVE.errors.find(x=>x.startsWith('rbond:'))||'No response')],['theYield intraday',LIVE.intraday?'Connected':(LIVE.errors.find(x=>x.startsWith('theYield:'))||'No response')],['rbond spreads',LIVE.spreads?'Connected':(LIVE.errors.find(x=>x.startsWith('rbond spreads:'))||'No response')]].map(([a,b])=>`<div class="sig"><b>${a}</b><span>${b}</span></div>`).join('');
+  if(!LIVE.daily&&!LIVE.intraday&&$('feedDiagnostics'))$('feedDiagnostics').innerHTML+=`<div class="note"><b>Likely browser restriction:</b> if this page was opened as a local <code>file://</code>, the browser may block cross-origin API requests. Serve it from <code>http://localhost</code> or HTTPS. The archive fallback remains visible; API error details above identify HTTP/CORS failures.</div>`;
+  const dd=LIVE.daily?.data||[],fixed=dd.filter(x=>x.bond_type==='fixed'&&Number.isFinite(+x.yield_pct));
+  const generic=dd.filter(x=>x.bond_type==='generic'&&Number.isFinite(+x.yield_pct));
+  const intr=LIVE.intraday?.bonds||{},nodes=Object.entries(intr).map(([code,q])=>({code,x:+q.years_to_maturity,y:+q.yield,change:+q.change_1d})).filter(n=>Number.isFinite(n.x)&&Number.isFinite(n.y));
+  const archiveNodes=M.bonds.filter(b=>b.T>0&&b.T<=XMAX).map(b=>({code:b.code,x:b.T,y:b.y,change:null}));
+  const curve=grid(nodes.length?Math.min(...nodes.map(x=>x.x)):0.25,nodes.length?Math.max(...nodes.map(x=>x.x)):25,100).map(x=>({x,y:interpLinear(nodes,x)})).filter(p=>p.y!=null);
+  const fx=LIVE.intraday?.fx||{},asof=LIVE.intraday?.timestamp||'';
+  const dailyDate=LIVE.daily?.date||'';
+  $('liveKpis').innerHTML=[
+    ['Daily fixing date',dailyDate||'—'],['Fixed bonds',fixed.length],['Generic curve nodes',generic.length],['Intraday nodes',nodes.length],
+    ['USD/ZAR',fx.USDZAR?Number(fx.USDZAR.rate).toFixed(4):'—'],
+    ['Intraday timestamp',asof||'—']
+  ].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:17px">${v}</div></div>`).join('');
+  if(nodes.length){
+    chart('cLiveCurve',[line('Interpolated guide — not quoted',curve,C.nom,{borderWidth:2}),dots('Observed theYield marks',nodes.map(n=>({x:n.x,y:n.y,lbl:n.code})),C.paper,{pointRadius:5})],{yt:'Yield %',xt:'Years to maturity'});
+    table($('tbIntraday'),[{k:'code',h:'Bond'},{k:'x',h:'Years',f:r=>f(r.x,2)},{k:'y',h:'Yield %',f:r=>f(r.y,3)},{k:'change',h:'Δ 1d bp',f:r=>dspan(r.change*100,1)}],nodes);
+    $('liveTimestamp').textContent=`theYield feed timestamp: ${asof} UTC. Source: api.theyield.co.za/rates. Interpolation is piecewise linear in yield against years to maturity and is only drawn between observed nodes.`;
+  }else {chart('cLiveCurve',[line('Archived nominal curve · live feed unavailable',archiveNodes.map(n=>({x:n.x,y:n.y,lbl:n.code})),C.grey,{pointRadius:3,borderWidth:2})],{yt:'Yield %',xt:'Years to maturity'});$('liveTimestamp').textContent='Live intraday feed unavailable. Showing the selected embedded month-end curve as a clearly labelled fallback; this is not an intraday quote.';}
+  if(LIVE.spreads){
+    const raw=LIVE.spreads.data||LIVE.spreads.spreads||LIVE.spreads;
+    const entries=Array.isArray(raw)?raw.map((v,i)=>({name:v.name||v.code||v.spread||`Spread ${i+1}`,value:numFirst(v,['value','spread_bp','spread','level','bps']),change:numFirst(v,['change_1d','change_1w','change_1m'])})):
+      Object.entries(raw).filter(([k,v])=>typeof v==='number'||(v&&typeof v==='object')).map(([name,v])=>({name,value:typeof v==='number'?v:numFirst(v,['value','spread_bp','spread','level','bps']),change:numFirst(v,['change_1d','change_1w','change_1m'])})).filter(x=>x.value!=null);
+    table($('tbLiveSpreads'),[{k:'name',h:'Spread'},{k:'value',h:'Level',f:r=>f(r.value,1)},{k:'change',h:'Δ',f:r=>r.change==null?'—':fb(r.change,1)}],entries);
+  }
+  const dnodes=fixed.map(q=>({x:+q.years_to_maturity,y:+q.yield_pct,lbl:q.bond}));
+  const gnodes=generic.map(q=>({x:+q.years_to_maturity,y:+q.yield_pct,lbl:q.bond}));
+  if(dnodes.length||gnodes.length)chart('cDailyCurve',[dots('Daily fixed R-bonds',dnodes,C.nom,{pointRadius:3.5}),line('ZARGB generic curve',gnodes.sort((a,b)=>a.x-b.x),C.jib,{pointRadius:2,borderWidth:2})],{yt:'Yield %',xt:'Years to maturity'});
+  else chart('cDailyCurve',[line('Archived nominal curve · daily feed unavailable',archiveNodes.map(n=>({x:n.x,y:n.y,lbl:n.code})),C.grey,{pointRadius:3,borderWidth:2})],{yt:'Yield %',xt:'Years to maturity'});
+  $('dailyTimestamp').textContent=LIVE.daily?`rbond.co.za snapshot date: ${dailyDate}. Trade date: ${LIVE.daily?.trade_date||dailyDate}; settlement: ${LIVE.daily?.settlement_date||'not supplied'}.`:'Daily API unavailable — showing the selected embedded close archive, not a live fixing.';
+  const moves=(fixed.length?fixed:archiveNodes.map(n=>({bond:n.code,change:0}))).map(q=>({code:q.bond,change:+q.change_1d||0})).sort((a,b)=>a.change-b.change);
+  if(moves.length)chart('cDailyMoves',[{label:'1d yield change (bp)',data:moves.map(x=>x.change*100),backgroundColor:moves.map(x=>x.change>0?'#E8786E':'#7FCB9B')}],{type:'bar',labels:moves.map(x=>x.code),yt:'bp',tip:c=>`${f(c.raw,1)} bp`});
+  liveStatus();
+}
+function parseBesaResult(json){
+  const o=json?.data||json?.result||json?.pricing||json;
+  const clean=numFirst(o,['clean_price','cleanPrice','clean','cp','CP']);
+  const accrued=numFirst(o,['accrued_interest','accruedInterest','accrued','accrint','ACCRINT']);
+  const allin=numFirst(o,['all_in_price','allin_price','allInPrice','all_in','aip','AIP']);
+  const dur=numFirst(o,['modified_duration','modifiedDuration','mod_duration','modDur','duration']);
+  const convex=numFirst(o,['convexity','convexity_value','convexityValue']);
+  const dv1m=numFirst(o,['dv01_per_1m','dv01_R1m','dv01_r1m']);
+  const dv100=numFirst(o,['dv01_per_100','dv01_R100','dv01_r100','dv01_per_R100','dv01_per_r100','dv01_per_100_nominal']);
+  return{clean,accrued,allin,dur,convex,dv1m,dv100,raw:o};
+}
+async function refreshBesa(){
+  if(!M)return;
+  let settle=(M.live&&LIVE.daily?.date===M.date)?(LIVE.daily?.settlement_date||LIVE.daily?.settlement||''):'';
+  if(!settle){
+    try{const historical=await getJSON(`${RBOND_API}/curve/${encodeURIComponent(M.date)}`);settle=historical.settlement_date||historical.settlement||historical.meta?.settlement_date||historical.curve?.settlement_date||''}
+    catch(e){LIVE.errors.push(`BESA settlement date: ${e.message}`)}
+  }
+  if(!settle){const status=$('besaStatus');if(status)status.textContent=`BESA valuation not run: no settlement date returned for ${M.date}.`;return}
+  const bonds=[...M.bonds.map(b=>({code:b.code,y:b.y,ref:b})),...M.ilb.map(b=>({code:b.code,y:b.r,ref:b,ilb:true}))];
+  let idx=0,ok=0;
+  async function worker(){
+    while(idx<bonds.length){
+      const item=bonds[idx++];
+      try{
+        const url=`${RBOND_API}/bonds/price/${encodeURIComponent(item.code)}?settle=${encodeURIComponent(settle)}&yield=${encodeURIComponent(item.y)}`;
+        const result=parseBesaResult(await getJSON(url,10000));
+        if(result.dur!=null&&result.allin!=null){
+          Object.assign(item.ref,{besa:true,cleanPrice:result.clean,accrued:result.accrued,allin:result.allin,D:result.dur,C:result.convex??item.ref.C,
+            dv01:result.dv1m!=null?result.dv1m:(result.dv100!=null?result.dv100*10000:(result.allin*result.dur)),besaSettlement:settle});
+          ok++;
+        }else item.ref.besaError='API response did not include duration and all-in price';
+      }catch(e){item.ref.besaError=e.message}
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  LIVE.besa={ok,total:bonds.length,settle};
+  const status=$('besaStatus');if(status)status.textContent=`BESA API: ${ok}/${bonds.length} securities priced · settlement ${settle}`;
+  if($('tbBonds'))R.bonds();if($('tbILB'))R.infl();if(S.tab==='data')renderDataSources();
+}
+async function refreshMarketFeeds(){
+  LIVE.errors=[];
+  const [daily,intraday,spreads]=await Promise.allSettled([getJSON(`${RBOND_API}/rates/latest`),getJSON(THEYIELD_API),getJSON(`${RBOND_API}/spreads`)]);
+  if(daily.status==='fulfilled')LIVE.daily=daily.value;else LIVE.errors.push(`rbond: ${daily.reason.message}`);
+  if(intraday.status==='fulfilled')LIVE.intraday=intraday.value;else LIVE.errors.push(`theYield: ${intraday.reason.message}`);
+  if(spreads.status==='fulfilled')LIVE.spreads=spreads.value;else LIVE.errors.push(`rbond spreads: ${spreads.reason.message}`);
+  renderLive();
+  if(LIVE.daily&&!Object.keys(LIVE.history).length)refreshHistorySeries();
+  if(LIVE.daily){
+    const bcLink=$('bcExternal');if(bcLink){const code=$('bcB')?.value||'R2030',settle=LIVE.daily.settlement_date||'',yy=$('bcY')?.value||'';bcLink.href=`https://rbond.co.za/?bond=${encodeURIComponent(code)}&settle=${encodeURIComponent(settle)}&yield=${encodeURIComponent(yy)}`;}
+    if($('bcSettle')&&!$('bcSettle').value)$('bcSettle').value=LIVE.daily.settlement_date||'';
+    const liveValue='live';
+    if(!$('selClose').querySelector('option[value="live"]')){
+      const opt=document.createElement('option');opt.value=liveValue;opt.textContent=`Live · ${LIVE.daily.date}`;$('selClose').insertBefore(opt,$('selClose').firstChild);
+    }else $('selClose').querySelector('option[value="live"]').textContent=`Live · ${LIVE.daily.date}`;
+    if(!S.userSelectedClose)S.close='live';
+    $('selClose').value=S.close;
+    if(S.close==='live')rebuild();
+    const status=$('bAsOf');if(status)status.textContent=`Daily market overlay: ${LIVE.daily.date}. Month-end archive remains selectable; intraday marks are separate.`;
+  }
+  liveStatus();
+  if(LIVE.errors.length&&$('liveTimestamp'))$('liveTimestamp').textContent+=' Feed note: '+LIVE.errors.join(' · ');
+}
+
+async function refreshHistorySeries(){
+  const codes=['R2030','R2035','R2040','R2053'];
+  const from=new Date();from.setFullYear(from.getFullYear()-1);
+  const fromText=from.toISOString().slice(0,10);
+  const results=await Promise.allSettled(codes.map(code=>getJSON(`${RBOND_API}/rates/${code}?from=${fromText}`)));
+  LIVE.history={};
+  results.forEach((res,i)=>{
+    if(res.status!=='fulfilled'){LIVE.errors.push(`history ${codes[i]}: ${res.reason.message}`);return}
+    const raw=res.value,arr=Array.isArray(raw)?raw:(raw.data||raw.history||raw.rates||[]);
+    LIVE.history[codes[i]]=arr.map(q=>({date:q.date||q.as_of_date||q.trade_date||q.timestamp,y:numFirst(q,['yield_pct','yield','rate'])}))
+      .filter(q=>q.date&&q.y!=null).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  });
+  if(S.tab==='history')renderHistory();
+}
+function renderLearn(){
+  const xs=grid(0.25,30,100);
+  chart('cLearnShapes',[
+    line('Normal / steep',xs.map(x=>({x,y:5.2+2.5*(1-Math.exp(-x/8))})),C.nom),
+    line('Flat',xs.map(x=>({x,y:6.3+0.05*Math.log(1+x)})),C.jib),
+    line('Inverted',xs.map(x=>({x,y:8.0-2.0*(1-Math.exp(-x/7))})),C.ois)
+  ],{yt:'Illustrative yield %',xt:'Years to maturity'});
+  const update=()=>{
+    const d=+$('simDur').value,shock=+$('simShock').value,cv=+$('simConv').value;
+    $('simDurV').textContent=d.toFixed(1);$('simShockV').textContent=shock;$('simConvV').textContent=cv;
+    const dy=shock/10000,pct=-d*dy+0.5*cv*dy*dy;
+    $('simResult').innerHTML=`Estimated price impact: <span class="${pct>0?'pos':pct<0?'neg':'mut'}">${pct>=0?'+':''}${(pct*100).toFixed(3)}%</span> · ${pct>=0?'gain':'loss'} of ${(Math.abs(pct)*100).toFixed(3)}%`;
+    const steps=Array.from({length:33},(_,i)=>-200+i*12.5);
+    const impact=steps.map(bp=>{const x=bp/10000;return{x:bp,y:100*(-d*x+0.5*cv*x*x)}});
+    const current={x:shock,y:100*pct};
+    chart('cDurationSim',[line('Duration + convexity price impact',impact,C.jib,{pointRadius:0,borderWidth:2.5,tension:.28,fill:false}),dots('Selected shock', [current],C.ochre||C.nom,{pointRadius:6,pointHoverRadius:8})],{type:'line',xmin:-200,xmax:200,xt:'Yield shock (basis points)',yt:'Price change (%)',tip:c=>`${c.dataset.label}: ${Number(c.raw.y).toFixed(3)}%`});
+  };
+  ['simDur','simShock','simConv'].forEach(id=>$(id).oninput=update);update();
+}
+function renderHistory(){
+  const dates=Object.keys(CLOSES).sort(),hist=dates.map(d=>({d,rows:parseCSV(CLOSES[d])}));
+  const dailyMap=Object.entries(LIVE.history||{}).filter(([k,v])=>v?.length);
+  const dailyLabels=[...new Set(dailyMap.flatMap(([code,arr])=>arr.map(q=>q.date)))].sort();
+  const dailySeries=dailyMap.map(([code,arr],i)=>{
+    const byDate=Object.fromEntries(arr.map(q=>[q.date,q.y]));
+    return{label:code,data:dailyLabels.map(d=>byDate[d]??null),borderColor:[C.nom,C.jib,C.ois,C.real][i],backgroundColor:'transparent',pointRadius:0,borderWidth:1.5,tension:0,spanGaps:false};
+  });
+  if(dailySeries.length)chart('cHistoryDaily',dailySeries,{type:'line',labels:dailyLabels,categoryX:true,yt:'Yield %',xt:'Observation date'});
+  $('historyDailyStatus').textContent=dailySeries.length?`${dailySeries.length} bond histories loaded from rbond.co.za. Source observations: ${Object.values(LIVE.history).reduce((n,a)=>n+a.length,0)}.`:'Daily history unavailable; month-end archive below remains available.';
+  const codes=['R2030','R2032','R2035','R2037','R2040','R2048','R2053'];
+  const series=codes.map((code,i)=>({label:code,data:hist.map(h=>{const r=h.rows.find(x=>x.section==='BOND'&&x.group==='Govt nominal'&&x.code===code);return r?{x:dates.indexOf(h.d),y:r.mtm}:null}).filter(Boolean),showLine:true,borderColor:[C.nom,C.jib,C.ois,C.real,C.fra,C.rose||'#D493B0',C.paper][i],backgroundColor:'transparent',pointRadius:3,tension:0}));
+  chart('cHistory',series,{type:'line',labels:dates.map(d=>d.slice(0,7)),yt:'Yield %'});
+  const slope=(a,b)=>hist.map(h=>{const x=h.rows.find(r=>r.section==='BOND'&&r.code===a),y=h.rows.find(r=>r.section==='BOND'&&r.code===b);return x&&y?(y.mtm-x.mtm)*100:null});
+  chart('cHistorySlope',[{label:'R2030–R2040',data:slope('R2030','R2040'),borderColor:C.nom,backgroundColor:'transparent',tension:0},{label:'R2035–R2053',data:slope('R2035','R2053'),borderColor:C.ois,backgroundColor:'transparent',tension:0}],{type:'line',labels:dates.map(d=>d.slice(0,7)),yt:'bp'});
+  const bs=M.bonds.filter(b=>b.T>=0.5&&!b.dupe);
+  chart('cHistoryRV',[{label:'Yield minus Svensson fit (bp)',data:bs.map(b=>b.resid),backgroundColor:bs.map(b=>b.resid>0?C.cheap:C.rich)}],{type:'bar',labels:bs.map(b=>b.code),yt:'bp'});
+  $('historyKpis').innerHTML=[['Month-end closes',dates.length],['First archive',dates[0]],['Latest archive',dates.at(-1)],['Nominal bond points',M.bonds.length]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  const first=hist[0].rows,last=hist.at(-1).rows;
+  const y=(rows,code)=>rows.find(r=>r.section==='BOND'&&r.code===code)?.mtm;
+  const changes=['R2030','R2035','R2040','R2053'].map(c=>({c,d:y(last,c)-y(first,c)})).filter(x=>Number.isFinite(x.d));
+  $('monthlyReview').innerHTML=`<div class="sigh">Month-end observations</div>${changes.map(x=>`<div class="sig"><span>${x.c}</span><b class="${x.d>0?'up':'dn'}">${x.d>0?'+':''}${(x.d*100).toFixed(1)}bp</b></div>`).join('')}<p class="note">This commentary compares the first and latest embedded month-end files (${dates[0]} to ${dates.at(-1)}). It is descriptive, not a causal explanation. Daily and intraday overlays are not included in this historical comparison.</p>`;
+  $('historyExport').onclick=()=>{
+    const csv=['date,code,yield_pct'];hist.forEach(h=>h.rows.filter(r=>r.section==='BOND'&&r.group==='Govt nominal').forEach(r=>csv.push(`${h.d},${r.code},${r.mtm}`)));
+    download('zarswap_nominal_history.csv',csv.join('\n'));
+  };
+}
+function renderDataSources(){
+  const el=$('sourceStatus');if(!el)return;
+  const rows=[
+    ['rbond daily API',LIVE.daily?`Connected · ${LIVE.daily.date} · ${LIVE.daily.count||LIVE.daily.data?.length||0} instruments`:'Unavailable — embedded close retained'],
+    ['theYield intraday API',LIVE.intraday?`Connected · ${LIVE.intraday.timestamp||'timestamp unavailable'} · ${Object.keys(LIVE.intraday.bonds||{}).length} bond nodes`:'Unavailable — no intraday overlay'],
+    ['rbond curve spreads',LIVE.spreads?'Connected · daily slope and spread marks':'Unavailable'],
+    ['rbond daily history',Object.keys(LIVE.history||{}).length?`${Object.keys(LIVE.history).length} bond series loaded`:'Not loaded yet'],
+    ['BESA / GCH pricing',LIVE.besa?.total?`${LIVE.besa.ok}/${LIVE.besa.total} fixed/ILB securities priced · ${LIVE.besa.settle}`:'Waiting for live settlement date / pricing requests'],
+    ['BESA method','rbond /api/v1/bonds/price/{bond}: security terms, Actual/365, semi-annual, books-closed and clean-price rounding'],
+    ['OIS curve coverage','Full daily OIS term structure is not present in these feeds; embedded GEARS OIS curve retained'],
+    ['Interpolation policy','Piecewise linear in maturity for theYield display guide; no extrapolation beyond observed nodes'],
+    ['Attribution','rbond.co.za data under CC BY 4.0; theYield indicative feed credited to theYield.co.za']
+  ];
+  el.innerHTML=rows.map(([a,b])=>`<div class="sig"><span>${a}</span><span class="mut" style="text-align:right;max-width:60%">${b}</span></div>`).join('');
+}
 
 /* ---------- wiring ---------- */
 function init(){
   if(!dates.length){document.querySelector('main').innerHTML='<div class="card">No closes embedded. Run tools/add_close.py.</div>';return}
-  $('selClose').innerHTML=dates.slice().reverse().map(d=>`<option>${d}</option>`).join('');
+  $('selClose').innerHTML=dates.slice().reverse().map(d=>`<option value="${d}">${d}</option>`).join('');
   const fillCmp=()=>{const prev=dates.filter(d=>d<S.close).reverse();$('selCmp').innerHTML=`<option value="cmp">Previous day (file)</option>`+prev.map(d=>`<option value="${d}">${lDate(d)}</option>`).join('');
     if(prev.length&&S.cmp==='cmp'&&!S.cmpTouched)S.cmp=prev[0];if(S.cmp!=='cmp'&&!prev.includes(S.cmp))S.cmp=prev[0]||'cmp';$('selCmp').value=S.cmp};
   fillCmp();
-  $('selClose').onchange=e=>{S.close=e.target.value;fillCmp();rebuild()};
+  $('selClose').onchange=e=>{S.close=e.target.value;S.userSelectedClose=true;fillCmp();rebuild()};
   $('selCmp').onchange=e=>{S.cmp=e.target.value;S.cmpTouched=true;rebuild()};
   $('selFund').onchange=e=>{S.fund=e.target.value;rebuild()};
   const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))S.tab=h;
   renderNav();
-  ['cvR','cvF','cvT','fwC','fwS','fwE','spT','spN','spK','spD','bcC','bcY','bcN','bsB','bsN','ctA','ctB','ctN'].forEach(id=>$(id).addEventListener('input',tools));
-  $('bcB').addEventListener('input',()=>{const b=M.bondBy[$('bcB').value];if(b)$('bcY').value=b.y;tools()});
+  ['cvR','cvF','cvT','fwC','fwS','fwE','spT','spN','spK','spD','bcSettle','bcY','bcN','bsB','bsN','ctA','ctB','ctN'].forEach(id=>$(id).addEventListener('input',tools));
+  $('bcB').addEventListener('input',()=>{const b=M.bondBy[$('bcB').value]||M.ilbBy[$('bcB').value];if(b)$('bcY').value=b.y??b.r;tools()});
   $('rkClear').onclick=()=>{S.pos={};try{localStorage.removeItem('zarswap_pos')}catch(e){};R.risk()};
   $('rkDemo').onclick=()=>{S.pos={'B:R2035':200,'B:R2040':150,'B:R2048':-120,'B:R2030':-100,'S:10':-150,'S:2':80};try{localStorage.setItem('zarswap_pos',JSON.stringify(S.pos))}catch(e){};R.risk()};
   $('rkExport').onclick=()=>{const ins=riskInstruments();download(`zarswap_positions_${M.date}.csv`,'instrument,years,nominal_Rm,dv01_per_R1m,position_dv01\n'+ins.filter(i=>S.pos[i.id]).map(i=>[i.lbl,f(i.T,3),S.pos[i.id],f(i.dv01,2),f(S.pos[i.id]*i.dv01,2)].join(',')).join('\n'))};
   $('rawQ').oninput=()=>R.data();
+  $('dlDaily').onclick=()=>{if(LIVE.daily)download(`rbond_daily_${LIVE.daily.date||'latest'}.json`,JSON.stringify(LIVE.daily,null,2))};
+  $('dlIntraday').onclick=()=>{if(LIVE.intraday)download(`theyield_intraday.json`,JSON.stringify(LIVE.intraday,null,2))};
   $('dlRaw').onclick=()=>download(`master_close_${M.date}.csv`,CLOSES[M.date]);
   $('dlAn').onclick=()=>download(`zarswap_bond_rv_${M.date}.csv`,'code,maturity,years,yield,mod_dur,convexity,dv01_R1m,ns_fit,resid_bp,asw_bp,vs_ois_bp,carry_bp,roll_bp,carry_roll_bp\n'+
     M.bonds.map(b=>[b.code,b.mat,f(b.T,4),b.y,f(b.D,4),f(b.C,2),f(b.dv01,2),f(b.fit,4),f(b.resid,2),f(b.asw,2),f(b.aso,2),f(b.carry,2),f(b.roll,2),f(b.cr,2)].join(',')).join('\n'));
   window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==S.tab){S.tab=h;showTab()}});
   rebuild();
+  refreshMarketFeeds();
+  setInterval(refreshMarketFeeds,5*60*1000);
 }
 /* draw once the webfonts are in, so chart labels use the page typeface */
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(init);
