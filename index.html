@@ -96,6 +96,16 @@ td.k{color:var(--paper);font-weight:500}
 .btn:hover{background:rgba(227,176,98,.1)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 footer{color:var(--mute);font-size:13px;padding:20px 24px 28px;max-width:1680px;margin:0 auto;border-top:1px solid var(--rule)}
+
+.site-footer{color:var(--mute);font-size:12px;line-height:1.65;padding:18px 24px 24px;max-width:1680px;margin:0 auto;border-top:1px solid var(--rule)}
+.site-footer a{color:var(--text2);text-decoration:none;border-bottom:1px solid rgba(169,177,188,.28)}
+.site-footer a:hover{color:var(--gold)}
+.footer-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid var(--rule)}
+.footer-meta nav{display:flex;gap:18px;flex-wrap:wrap}
+.footer-privacy{max-width:1100px;margin-top:9px;font-size:11px;color:var(--mute)}
+.footer-privacy strong{color:var(--text2)}
+@media(max-width:640px){.site-footer{padding:16px}.footer-meta{align-items:flex-start;flex-direction:column}.footer-meta nav{gap:14px}}
+
 code{color:var(--ochre);font:13px ui-monospace,Menlo,Consolas,monospace}
 
 
@@ -465,7 +475,14 @@ tbody tr:hover td{background-color:#1B2635}
 </section>
 
 </main>
-<footer>Data: embedded JSE/JSE MTM month-end closes; daily bond and fixing data from <a href="https://rbond.co.za/" target="_blank" rel="noopener">rbond.co.za</a> (CC BY 4.0); selected intraday levels from <a href="https://theyield.co.za/" target="_blank" rel="noopener">theYield</a>. Security-level price and risk uses the rbond BESA/GCH pricing endpoint when available, with security-specific terms and settlement. Interpolated intraday levels are indicative estimates, not quotes or executable prices. All market levels are indicative, not an offer to deal. Methodology: <a href="https://www.jse.co.za/sites/default/files/jse_document_manager/RW/Internal/Instrument%20Pricing%20Specifications/BondPricingFormulaFinal.pdf" target="_blank" rel="noopener">JSE Bond Pricing Formula</a>.</footer>
+<footer class="site-footer">
+  <div class="footer-data">Data: embedded JSE/JSE MTM month-end closes; daily bond and fixing data from <a href="https://rbond.co.za/" target="_blank" rel="noopener">rbond.co.za</a> (CC BY 4.0); selected intraday levels from <a href="https://theyield.co.za/" target="_blank" rel="noopener">theYield</a>. Security-level price and risk uses the rbond BESA/GCH pricing endpoint when available, with security-specific terms and settlement. Interpolated intraday levels are indicative estimates, not quotes or executable prices. All market levels are indicative, not an offer to deal. Methodology: <a href="https://www.jse.co.za/sites/default/files/jse_document_manager/RW/Internal/Instrument%20Pricing%20Specifications/BondPricingFormulaFinal.pdf" target="_blank" rel="noopener">JSE Bond Pricing Formula</a>.</div>
+  <div class="footer-meta">
+    <span>© 2026 ZARSwap · South African fixed-income research</span>
+    <nav aria-label="Footer links"><a href="mailto:info@rbond.co.za">Contact: info@rbond.co.za</a><a href="#privacy-notice" id="privacyNoticeLink">Privacy</a><a href="https://github.com/gfordred/zarswap" target="_blank" rel="noopener">Source code</a></nav>
+  </div>
+  <div class="footer-privacy" id="privacy-notice"><strong>Privacy:</strong> ZARSwap does not require an account. Your editable demo portfolio and calculator settings are stored in this browser’s local storage; they are not submitted to ZARSwap by the page. Market data is requested from the data providers identified above, and those providers may receive standard connection information such as your IP address. No advertising or analytics trackers are included in this page. Avoid entering personal or confidential information. <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></div>
+</footer>
 
 <script>
 /* ================= DATA (filled by tools/add_close.py) ================= */
